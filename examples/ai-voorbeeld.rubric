@@ -1,0 +1,27 @@
+{
+  "version": 5,
+  "rubricType": "levels",
+  "rounding": "decimal",
+  "subjectType": "student",
+  "title": "Ontwerpverslag",
+  "levelNames": [
+    "0 punten",
+    "1 punt",
+    "2 punten"
+  ],
+  "criteria": [
+    {
+      "id": "onderbouwing",
+      "title": "Onderbouwing van ontwerpkeuzes",
+      "levels": [
+        "Ontwerpkeuzes zijn niet onderbouwd met de eisen uit de opdracht.",
+        "De belangrijkste ontwerpkeuzes zijn onderbouwd met de eisen uit de opdracht.",
+        "Ontwerpkeuzes zijn onderbouwd met de eisen; alternatieven zijn vergeleken en de afweging is toegelicht."
+      ],
+      "weight": 1
+    }
+  ],
+  "grading": {
+    "mode": "linear"
+  }
+}

@@ -4,19 +4,19 @@
 
 [OnlineRubric openen](https://onlinerubric.nl/) · [Mogelijkheden](#mogelijkheden) · [Privacy](#privacygericht-ontworpen) · [Zelf gebruiken](#lokaal-gebruiken)
 
-OnlineRubric is een Nederlandstalige webtool voor docenten. Je maakt er rubrics met drie prestatieniveaus mee, beoordeelt leerlingen online en genereert direct een printklare PDF. Er is geen account nodig en leerlinggegevens blijven lokaal in de browser.
+OnlineRubric is een Nederlandstalige webtool voor docenten. Je maakt er rubrics met drie tot vijf puntniveaus mee, beoordeelt leerlingen online en genereert direct een printklare PDF. Er is geen account nodig en leerlinggegevens blijven lokaal in de browser.
 
 ## In beeld
 
 ### Een rubric ontwerpen
 
-![De editor van OnlineRubric met een voorbeeldrubric in de donkere weergave](docs/screenshots/editor.png)
+![De editor van OnlineRubric met een voorbeeldrubric in de donkere weergave](docs/screenshots/editor.jpg)
 
-Criteria zijn eenvoudig te ordenen, te wegen en te voorzien van drie eigen prestatieniveaus.
+Criteria zijn eenvoudig te ordenen, te wegen en te voorzien van drie tot vijf puntniveaus.
 
 ### Een beoordeling delen
 
-![De leerlingweergave van een ingevulde voorbeeldrubric](docs/screenshots/learner-view.png)
+![De leerlingweergave van een ingevulde voorbeeldrubric](docs/screenshots/learner-view.jpg)
 
 Een leerling krijgt via de deellink alleen de eigen rubric of beoordeling te zien. De gebruikte namen en inhoud in deze screenshots zijn fictief.
 
@@ -29,10 +29,14 @@ Een leerling krijgt via de deellink alleen de eigen rubric of beoordeling te zie
 
 ## Mogelijkheden
 
-- Rubrics maken met drie vrij benoembare prestatieniveaus
+- Rubrics maken met drie tot vijf puntniveaus (0 tot en met 2, 3 of 4 punten)
 - Criteria toevoegen, dupliceren, verwijderen en verslepen
-- Per criterium een gewicht van 1, 2 of 3 instellen
+- Per criterium instellen of het 1×, 2× of 3× meetelt
 - Automatische puntentelling en omzetting naar cijfers van 1 tot en met 10
+- Lineaire normering of zelf kiezen bij welk percentage van de punten een 6 wordt gegeven
+- Cijfers op één decimaal of naar keuze afgerond op halve cijfers; oude bestanden behouden hun afronding
+- Inklapbare zijbalk op desktop en zichtbare leerlingenimport bij Invullen
+- AI-hulp met lescontext, kopieerbare bestandsinstructie en een downloadbaar voorbeeld
 - Meerdere leerlingen binnen één klas of cluster beoordelen
 - Klas of cluster en docentnaam of docentcode één keer instellen voor de hele beoordeling
 - Een leerlinglijst afzonderlijk openen en opslaan zonder de huidige rubric te vervangen
@@ -50,10 +54,18 @@ Een leerling krijgt via de deellink alleen de eigen rubric of beoordeling te zie
 ## Snel beginnen
 
 1. Open [onlinerubric.nl](https://onlinerubric.nl/).
-2. Geef de rubric een naam en benoem de drie prestatieniveaus.
+2. Geef de rubric een naam en kies drie, vier of vijf puntniveaus.
 3. Voeg criteria, omschrijvingen en eventuele weging toe.
 4. Ga naar **Invullen** om leerlingen te beoordelen en naar **Resultaten** voor de klasanalyse.
 5. Sla het werk lokaal op als `.rubric`-bestand of maak voor een leerling een deellink.
+
+## AI gebruiken voor een rubric
+
+Open **Rubric maken met AI**. De hulp bestaat uit uitleg voor de docent over lescontext en projectmateriaal, en een kopieerbare instructie voor de AI over de inhoud en het `.rubric`-bestandsformaat. Download het door de AI gegenereerde bestand en open het via **Bestand openen**. De app controleert het formaat voordat de rubric wordt vervangen. Er is geen AI-koppeling in de website; je kiest zelf welke AI je gebruikt en welke lesinformatie je daar deelt.
+
+Het actuele AI-bestandsformaat is versie 5 en ondersteunt 3–5 puntniveaus, weging en cijferinstellingen. De puntlabels zijn vast: `0 punten`, `1 punt`, `2 punten` en eventueel `3 punten` en `4 punten`. `grading: {"mode":"linear"}` rekent van een 1 bij nul punten naar een 10 bij alle punten. Met `grading: {"mode":"custom","sixAt":50}` wordt een 6 gegeven bij 50% van de maximale punten; `sixAt` is een percentage groter dan 0 en kleiner dan 100. Nieuwe rubrics gebruiken standaard één decimaal (`rounding: "decimal"`); `"half"` rondt af op halve cijfers.
+
+Bestanden van versie 4 en ouder behouden hun bestaande niveaus, cijferberekening en afronding. Ze worden pas op eigen verzoek omgezet naar de nieuwe puntniveaus en cijferinstellingen. Nieuwere bestanden kunnen door een oudere versie van de website onjuist worden gelezen; gebruik de bijgewerkte site.
 
 ## Privacygericht ontworpen
 
@@ -88,10 +100,16 @@ De toepassing bestaat uit gewone HTML, CSS en JavaScript. De benodigde PDF- en Z
 - `index.html`: pagina's, bediening en dialoogvensters
 - `styles.css`: schermweergave, responsive gedrag en printopmaak
 - `app.js`: rubricbewerking, beoordelingen, import, export, delen en PDF-generatie
+- `navigation.js` en `navigation.css`: inklapbare desktopzijbalk
+- `enhancements.js` en `enhancements.css`: leerlingenimport, voortgang, voorbeeld en herstel bij verwijderen
+- `ai.html`, `ai.js` en `ai.css`: hulp bij rubrics genereren met de eigen AI
+- `rubric.schema.json`: machineleesbare beschrijving van rubricformaat versie 5
 - `vendor/`: lokaal meegeleverde bibliotheken voor PDF- en ZIP-bestanden
 - `docs/screenshots/`: productbeelden voor deze README
 
 ## Publiceren met GitHub Pages
+
+De kerncontroles zijn lokaal uit te voeren met `node --test tests/*.test.cjs` (Node.js 22 of nieuwer). Deze controleren onder meer oude bestanden, afronding, 3–5 puntniveaus en oudere niveaus, beoordelingen, deellinks en PDF-generatie. Controleer daarnaast de bediening in een browser, op desktop en mobiel.
 
 De website kan rechtstreeks vanaf de hoofdbranch worden gepubliceerd:
 

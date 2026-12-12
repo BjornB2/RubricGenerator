@@ -4,6 +4,7 @@ output/
 
 # Lokale exports en gevoelige configuratie
 *.rubric
+!examples/ai-voorbeeld.rubric
 *.rubric.json
 *.pdf
 *.zip

@@ -1,0 +1,25 @@
+.learner-taskbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.learner-taskbar .button{min-height:44px;background:var(--paper)}
+.learner-taskbar .button:first-child{margin-right:auto;background:var(--navy);color:var(--paper)}
+.learner-taskbar .button:disabled{opacity:.45;cursor:default;transform:none}
+#assessmentProgress{color:var(--muted);font-size:.8rem;margin-left:8px}
+.learner-import-note,.browser-storage-note{font-size:.79rem;line-height:1.55;color:var(--muted)}
+.learner-import-note{margin:0 0 16px}.browser-storage-note{max-width:680px;margin:12px 0 0}
+.welcome-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.welcome-actions a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.example-dialog{width:min(980px,calc(100vw - 32px));max-width:980px}.example-dialog .import-dialog-content{max-height:85vh;overflow:auto}
+.example-table-scroll{overflow:auto;margin:18px 0}.example-table-scroll table{border-collapse:collapse;min-width:620px;width:100%;font-size:.8rem;line-height:1.5}.example-table-scroll th,.example-table-scroll td{padding:12px;border:1px solid var(--line);text-align:left;vertical-align:top}.example-table-scroll thead{background:var(--sky);color:var(--navy)}
+#exampleReplacementWarning{font-size:.8rem}.example-dialog .import-dialog-actions{flex-wrap:wrap}
+.student-actions .labeled-management-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-width:44px;padding:8px;font-size:.73rem;font-family:inherit;font-weight:700}
+.student-actions{display:flex;flex-wrap:wrap}
+.learner-taskbar .student-actions{width:auto;margin:0;gap:6px}
+.student-select-mode{grid-template-columns:minmax(0,1fr) 44px}.student-edit-mode{grid-template-columns:minmax(0,1fr) 44px 44px}.student-edit-button,.student-edit-mode>button,.student-edit-mode input,.class-context input,.student-tabbar>.field input{height:44px}.student-edit-button,.student-edit-mode>button{width:44px}
+@media(min-width:901px){.student-tabbar{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr) 160px;align-items:end}.student-tabbar>.class-context.teacher-context{grid-column:2;grid-row:1}.student-tabbar>.class-context.class-name-context{grid-column:3;grid-row:1}.assessment-comment-field{grid-column:1/3;grid-row:2}.assessment-side{grid-column:3;grid-row:2;align-self:center;min-width:0}.student-select-mode{grid-template-columns:minmax(0,1fr) 44px 148px}.student-inline-actions{display:flex;gap:8px;align-items:center}.student-inline-actions button{width:44px;height:44px;min-width:44px;padding:0}.student-inline-actions button span{display:none}.student-tabbar>.class-context>span{line-height:1.4}.fill-toolbar-title,.fill-toolbar-actions{min-width:0}.fill-toolbar-title{overflow-wrap:anywhere}}
+.student-inline-actions[hidden],.student-actions[hidden]{display:none!important}
+@media(max-width:900px){.assessment-side{display:block}.assessment-side .live-result{width:100%;min-width:0}}
+@media(min-width:901px) and (max-width:1100px){.student-switcher{grid-column:1/-1;grid-row:1}.student-tabbar{grid-template-columns:minmax(0,1fr) 160px}.student-tabbar>.class-context.teacher-context{grid-column:1;grid-row:2}.student-tabbar>.class-context.class-name-context{grid-column:2;grid-row:2}.assessment-comment-field{grid-column:1;grid-row:3}.assessment-side{grid-column:2;grid-row:3}}
+
+.student-edit-mode #saveStudentNameButton,.student-edit-mode #cancelStudentNameButton{min-width:40px;min-height:40px}
+.undo-panel{position:fixed;z-index:60;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:12px;max-width:calc(100vw - 32px);width:max-content;padding:12px 16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:10px;box-shadow:var(--shadow);font-size:.85rem}
+.undo-panel[hidden]{display:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+@media(max-width:900px){.learner-taskbar{gap:6px}.learner-taskbar #assessmentProgress{flex-basis:100%;margin:2px 0}.learner-taskbar .student-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:100%;min-width:0;flex-basis:100%}.learner-taskbar .student-actions .labeled-management-action{min-height:44px;height:auto;min-width:0;width:100%;white-space:normal;font-size:.7rem}.undo-panel{flex-wrap:wrap;bottom:85px}}
