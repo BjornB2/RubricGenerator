@@ -32,7 +32,7 @@ Een leerlingdeellink toont alleen de betreffende beoordeling. Het is een momento
 
 ## Privacy
 
-OnlineRubric heeft geen database met leerlinggegevens, analytics of trackingcookies. De inhoud wordt in je browser verwerkt. Een deellink bevat de beoordeling in de link zelf; behandel deze als een persoonlijk document.
+De bronversie bevat geen analytics. Alleen de officiële website gebruikt zelfgehoste, cookieloze Umami-bezoekstatistieken; leerlingdeellinks worden niet gemeten. OnlineRubric heeft geen database met leerlinggegevens. De inhoud wordt in je browser verwerkt. Een deellink bevat de beoordeling in de link zelf; behandel deze als een persoonlijk document.
 
 GitHub Pages verzorgt de hosting en verwerkt technische bezoekgegevens, zoals het IP-adres. Deel met je eigen AI alleen materiaal dat je daar mag gebruiken; laat leerlingnamen en beoordelingen weg.
 
@@ -42,7 +42,7 @@ De website bestaat uit HTML, CSS en JavaScript, zonder buildstap. Serveer de pro
 
 - Tests: `node --test tests/*.test.cjs` (Node.js 22+).
 - Bestandsformaat: [JSON Schema](rubric.schema.json) en [voorbeeldrubric](examples/ai-voorbeeld.rubric).
-- Hosting: GitHub Pages vanaf `main`, map `/`. `CNAME` koppelt onlinerubric.nl.
+- Hosting: GitHub Actions publiceert `main` op GitHub Pages. Alleen het publicatiebestand krijgt Umami en de bijbehorende privacytekst; de bron-HTML blijft zonder analytics. `CNAME` koppelt onlinerubric.nl.
 - Problemen of ideeën: [GitHub Issues](https://github.com/BjornB2/RubricGenerator/issues). Gebruik daar geen echte leerlinggegevens.
 
 Gemaakt door **Björn Heirman**, docent Onderzoek & Ontwerpen aan het Coornhert Lyceum in Haarlem. [Contact](mailto:bjorn@heirman.nl).
