@@ -147,3 +147,13 @@ test('invalid models are rejected atomically; classic scoring remains unchanged'
   for(const change of [r=>r.criteria[0].description='x'.repeat(1001),r=>r.criteria[0].weight=0,r=>r.grading={mode:'nterm',n:1},r=>r.grading={mode:'linear'}]){const r=singlePoint();change(r);assert.throws(()=>a.run(`importRubricOnly(${JSON.stringify(r)})`));assert.equal(a.run('JSON.stringify({state,assessmentBook})'),before);}
   const b=app();b.run("state=defaultState();state.title='Klassiek';state.criteria[0].title='Criterium';assessment=blankAssessment();assessment.choices[state.criteria[0].id]=1");assert.equal(b.run('validChoice(0)'),true);assert.equal(b.run('validChoice(1.5)'),false);assert.equal(b.run('gradeFor(assessmentScore(),maxPoints())'),5.5);
 });
+
+test('earlier pupil links with grades from 1 show the centered new scale and connector',()=>{
+ const a=app();const rubric={...singlePoint(),version:6};
+ a.run(`state=normalizeState(${JSON.stringify(rubric)});assessment=blankAssessment();assessment.choices={onderzoek:5.5,ontwerp:8};`);
+ const html=a.run('singlePointAssessmentCard(state.criteria[0],assessment,true)');
+ assert.ok(html.includes('data-sp-min="1"'));assert.ok(!html.includes('sp-legacy-scale'));
+ assert.ok(html.includes('op een schaal van 1 tot 10'));assert.equal(a.run('gradeFor(assessmentScore(),maxPoints())'),6.3);
+ a.run('assessment.choices.onderzoek=0');
+ const old=a.run('singlePointAssessmentCard(state.criteria[0],assessment,true)');assert.ok(old.includes('data-sp-min="0"'));assert.equal(a.run('assessment.choices.onderzoek'),0);
+});

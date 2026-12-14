@@ -3,7 +3,7 @@ function buildSinglePointPdf(valid, currentAssessment = null) {
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
   const navy=[18,61,85], orange=[235,113,70], ink=[24,48,62], muted=[97,114,123];
-  const minimum = state.version >= 7 ? 1 : 0;
+  const minimum = state.version < 7 && valid.some(item=>typeof currentAssessment?.choices?.[item.id]==='number'&&currentAssessment.choices[item.id]<1) ? 0 : 1;
   const anchor = (5.5-minimum)/(10-minimum);
   const validGrade = value => typeof value === 'number' && Number.isFinite(value) && value >= minimum && value <= 10;
   const formatGrade = value => (Math.round(value*10)/10).toFixed(1).replace('.',',');
