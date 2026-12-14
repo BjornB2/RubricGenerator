@@ -1240,7 +1240,7 @@ function singlePointAssessmentCard(item,current,readOnly=false) {
   return `<article class="sp-assessment-card" data-sp-id="${escapeHtml(item.id)}"><header class="sp-card-heading"><h3>${escapeHtml(item.title||'Naamloos criterium')}</h3>${singlePointWeightBadge(item)}</header><div class="sp-card-content"><div class="sp-assessment-fields"><div><div class="sp-field-label">Dit laat je zien voor een 5,5</div><div class="sp-reference-text">${escapeHtml(item.description||'-')}</div></div><div><label class="sp-field-label" for="${escapeHtml(id)}-feedback">Feedback${readOnly?'':' <small>(optioneel)</small>'}</label>${readOnly?`<div class="sp-feedback-text">${escapeHtml(feedback||'Geen feedback toegevoegd.')}</div>`:`<textarea id="${escapeHtml(id)}-feedback" data-sp-feedback maxlength="1000" placeholder="Wat gaat goed en wat kan beter?">${escapeHtml(feedback)}</textarea>`}</div></div><div class="sp-score-area"><div class="sp-score-heading"><label for="${escapeHtml(id)}-score">Beoordeling</label><output class="sp-score-value" aria-live="polite">${shown}</output></div>${readOnly?`<div class="sp-fixed-range" role="img" aria-label="${graded?`Cijfer ${shown} op een schaal van 0 tot 10`:'Nog niet beoordeeld'}"><span class="sp-anchor-mark" aria-hidden="true"></span><div class="sp-fixed-track">${graded?`<span class="sp-fixed-fill"></span>`:''}</div>${graded?`<span class="sp-fixed-thumb"></span>`:''}</div>`:`<div class="sp-range-wrap"><span class="sp-anchor-mark" aria-hidden="true"></span><input id="${escapeHtml(id)}-score" type="range" data-sp-score min="0" max="10" step="0.1" value="${graded?value:5.5}" aria-label="Cijfer voor ${escapeHtml(item.title||'dit criterium')}" aria-valuetext="${shown}"></div>`}<div class="sp-score-scale" aria-hidden="true"><span>0</span><span>5,5</span><span>10</span></div>${readOnly?'':`<div class="sp-score-actions"><button type="button" class="button button-ghost" data-sp-baseline ${graded?'hidden':''}>5,5 toekennen</button><button type="button" class="button button-ghost" data-sp-clear ${graded?'':'hidden'}>Beoordeling wissen</button></div>`}</div></div></article>`;
 }
 function applySinglePointSliderPositions(container,current) {
-  container.querySelectorAll('[data-sp-id]').forEach(card=>{const value=current.choices?.[card.dataset.spId];if(!validChoice(value))return;const fill=card.querySelector('.sp-fixed-fill'),thumb=card.querySelector('.sp-fixed-thumb');if(fill)fill.style.width=`${value*10}%`;if(thumb)thumb.style.left=`${value*10}%`;});
+  container.querySelectorAll('[data-sp-id]').forEach(card=>{const value=current.choices?.[card.dataset.spId];if(!validChoice(value))return;const input=card.querySelector('[data-sp-score]');if(input)input.style.setProperty('--sp-ratio',String(value/10));const fill=card.querySelector('.sp-fixed-fill'),thumb=card.querySelector('.sp-fixed-thumb');if(fill)fill.style.width=`${value*10}%`;if(thumb)thumb.style.left=`${value*10}%`;});
 }
 function updateSinglePointLiveResult() {
   const valid=validCriteria(),answered=valid.filter(c=>validChoice(assessment.choices?.[c.id])).length;
@@ -1259,6 +1259,7 @@ function refreshSinglePointCard(card) {
   const value=assessment.choices?.[card.dataset.spId],graded=validChoice(value),text=graded?value.toFixed(1).replace('.',','):'Nog niet beoordeeld';
   card.querySelector('.sp-score-value').textContent=text;
   card.querySelector('[data-sp-score]').setAttribute('aria-valuetext',text);
+  card.querySelector('[data-sp-score]').style.setProperty('--sp-ratio',String((graded?value:5.5)/10));
   card.querySelector('[data-sp-baseline]').hidden=graded;card.querySelector('[data-sp-clear]').hidden=!graded;
 }
 function singlePointAnalysisMarkup(valid,named) {
@@ -1292,6 +1293,7 @@ function renderFill() {
   $('#fillTotal').textContent = `${total}/${max}`;
   $('#fillGrade').textContent = valid.length && answered === valid.length ? gradeFor(total,max).toFixed(1).replace('.',',') : '-';
   $('#fillCriteria').style.setProperty('--level-count',state.levelNames.length);
+  if(isSinglePoint())applySinglePointSliderPositions($('#fillCriteria'),assessment);
   saveAssessmentBook();
 }
 

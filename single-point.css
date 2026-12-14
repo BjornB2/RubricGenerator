@@ -19,3 +19,10 @@ html[data-rubric-type="single-point"] .live-result{grid-template-columns:1fr;tex
 .sp-analysis-row{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:.82rem}.sp-analysis-row>span{color:var(--muted);text-align:right}
 @media(max-width:650px){.sp-design-body{grid-template-columns:1fr}.sp-design-body .sp-weight-box{max-width:250px}.sp-card-heading{padding:14px;flex-wrap:wrap;gap:12px}.sp-card-content{padding:14px}.sp-assessment-fields{grid-template-columns:1fr}.sp-score-heading{align-items:flex-start}.sp-analysis-row{flex-direction:column;gap:5px}.sp-analysis-row>span{text-align:left}}
 @media print{.sp-score-actions{display:none}.sp-assessment-card{break-inside:avoid}}
+/* Use the same 20px thumb geometry for the control, 5.5 marker and read-only view. */
+.sp-range-wrap{padding:0}.sp-range-wrap input[type=range]{appearance:none;-webkit-appearance:none;padding:0;border:0;border-radius:0;background:transparent;--sp-ratio:.55}
+.sp-range-wrap input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:4px;background:linear-gradient(to right,var(--orange) calc(10px + (100% - 20px)*var(--sp-ratio)),var(--line) 0)}
+.sp-range-wrap input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border:0;border-radius:50%;background:var(--orange);box-shadow:none}
+.sp-range-wrap input[type=range]::-moz-range-track{height:6px;border:0;border-radius:4px;background:linear-gradient(to right,var(--orange) calc(10px + (100% - 20px)*var(--sp-ratio)),var(--line) 0)}
+.sp-range-wrap input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--orange);box-shadow:none}
+.sp-anchor-mark{transform:translateX(-.5px)}
