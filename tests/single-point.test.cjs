@@ -210,3 +210,7 @@ test('single-point cards escape reference and feedback and shared cards contain 
   assert.ok(shared.includes('Nog niet beoordeeld'));
   assert.ok(shared.includes('&lt;/textarea&gt;&lt;script&gt;'));
 });
+
+ test('feedback without a grade protects the rubric type and preserves the criterion set',async()=>{
+ const a=setup();a.run("assessment.feedback={onderzoek:'Vermeld je bronnen.'};saveAssessmentBook()");assert.equal(a.run('state.gradingLocked'),true);await a.node('#levelCount').listeners.change({target:{value:'3'}});assert.equal(a.run('state.rubricType'),'single-point');assert.equal(a.run('assessment.feedback.onderzoek'),'Vermeld je bronnen.');assert.equal(a.run('isAssessmentComplete(assessment)'),false);
+});

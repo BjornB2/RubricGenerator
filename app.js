@@ -402,7 +402,7 @@ function validCriteria() {
     : state.criteria.filter(item => item.title.trim() || (isSinglePoint() ? String(item.description || '').trim() : item.levels.some(x => x.trim())));
 }
 function lockGradingForAssessments(items) {
-  if (!items.some(item=>Object.values(item?.choices || {}).some(validChoice))) return;
+  if (!items.some(item=>Object.values(item?.choices || {}).some(validChoice) || (isSinglePoint() && Object.values(item?.feedback || {}).some(text=>typeof text==='string' && text.trim())))) return;
   if (!state.gradingLocked || !Array.isArray(state.gradingCriteria)) state.gradingCriteria=validCriteria().map(item=>item.id);
   state.gradingLocked=true;
 }
