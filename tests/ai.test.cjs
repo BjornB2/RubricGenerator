@@ -152,7 +152,7 @@ test('guided prompt waits for goals, optional files and explicit confirmation be
   assert.match(prompt,/Wacht op mijn bevestiging voordat je criteria ontwerpt/);
   assert.match(prompt,/Maak pas daarna het downloadbare bestand/);
   assert.match(prompt,/Begin nu alleen met de eerste vraag/);
-  assert.match(html,/verstuur hem direct/);
+  assert.match(html,/en verstuur het bericht/);
   assert.match(html,/eigen account/);
   assert.doesNotMatch(html,/A \+ B|onderdeel [AB]|Stel één bericht samen/);
 });
