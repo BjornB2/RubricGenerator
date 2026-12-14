@@ -35,7 +35,7 @@ function buildSinglePointPdf(valid, currentAssessment = null) {
   const slider = (cell,grade) => {
     const x=cell.x+8, width=cell.width-16, y=cell.y+5;
     pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(...navy);
-    pdf.text(validGrade(grade) ? `Cijfer: ${formatGrade(grade)}` : currentAssessment ? 'Nog niet beoordeeld' : 'Cijfer: ______',x,y);
+    pdf.text(currentAssessment && !validGrade(grade) ? 'Nog niet beoordeeld' : 'Beoordeling',x,y);
     const barY=y+5, barH=2.2, standardX=x+width*anchor;
     // The expectation in the central box connects directly to the reference grade.
     pdf.setDrawColor(...navy);pdf.setLineWidth(.3);

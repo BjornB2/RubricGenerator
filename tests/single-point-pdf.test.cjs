@@ -20,16 +20,16 @@ const criteria=[{id:'one',title:'Onderzoek',description:'Onderbouwt keuzes met o
 test('blank single-point PDF includes expectations, weight, 5.5 markers and blank feedback',()=>{
   const pdf=build(criteria),output=pdf.output();
   assert.ok(output.startsWith('%PDF-'));assert.equal(pdf.lastAutoTable.columns.length,3);
-  assert.ok(output.includes(String.raw`(Verwachting \(5,5\)) Tj`));assert.ok(output.includes('(Weegfactor 2×) Tj'));assert.ok(output.includes('(5,5) Tj'));assert.ok(output.includes('(Cijfer: ______) Tj'));
+  assert.ok(output.includes(String.raw`(Verwachting \(5,5\)) Tj`));assert.ok(output.includes('(Weegfactor 2×) Tj'));assert.ok(output.includes('(5,5) Tj'));assert.ok(output.includes('(Beoordeling) Tj'));
   assert.ok(!output.includes('BEHAALDE PUNTEN'));assert.ok(!output.includes('Totaalscore'));assert.ok(!output.includes('N-term'));
 });
 test('completed PDF displays weighted direct grade, individual decimal grades and feedback',()=>{
   const pdf=build(criteria,{student:'Voorbeeld Leerling',teacher:'AB',choices:{one:7.3,two:5.5},feedback:{one:'Sterke onderbouwing',two:'Werk aan de structuur'},comment:'Duidelijke ontwikkeling'}),output=pdf.output();
-  assert.ok(output.includes('(6,7) Tj'));assert.ok(output.includes('(Cijfer: 7,3) Tj'));assert.ok(output.includes('(Cijfer: 5,5) Tj'));assert.ok(output.includes('(Sterke onderbouwing) Tj'));assert.ok(output.includes('(Werk aan de structuur) Tj'));assert.ok(output.includes('Voorbeeld Leerling'));assert.equal(pdf.lastAutoTable.columns.length,3);
+  assert.ok(output.includes('(6,7) Tj'));assert.ok(!output.includes('(Cijfer: 7,3) Tj'));assert.ok(!output.includes('(Cijfer: 5,5) Tj'));assert.ok(output.includes('(Sterke onderbouwing) Tj'));assert.ok(output.includes('(Werk aan de structuur) Tj'));assert.ok(output.includes('Voorbeeld Leerling'));assert.equal(pdf.lastAutoTable.columns.length,3);
 });
 test('zero is a valid direct grade while missing grades leave final grade blank',()=>{
-  const zero=build(criteria,{choices:{one:0,two:0},feedback:{}});assert.ok(zero.output().includes('(0,0) Tj'));assert.ok(zero.output().includes('(Cijfer: 0,0) Tj'));
-  const incomplete=build(criteria,{choices:{one:8},feedback:{}}),output=incomplete.output();assert.ok(output.includes('(Nog niet beoordeeld) Tj'));assert.ok(output.includes('(Cijfer: 8,0) Tj'));assert.ok(!output.includes('(8,0) Tj'));assert.equal(incomplete.lastAutoTable.columns.length,3);
+  const zero=build(criteria,{choices:{one:0,two:0},feedback:{}});assert.ok(zero.output().includes('(0,0) Tj'));assert.ok(!zero.output().includes('(Cijfer: 0,0) Tj'));
+  const incomplete=build(criteria,{choices:{one:8},feedback:{}}),output=incomplete.output();assert.ok(output.includes('(Nog niet beoordeeld) Tj'));assert.ok(!output.includes('(Cijfer: 8,0) Tj'));assert.ok(!output.includes('(8,0) Tj'));assert.equal(incomplete.lastAutoTable.columns.length,3);
 });
 test('long descriptions and feedback paginate with repeated headers and all content retained',()=>{
   const many=Array.from({length:16},(_,i)=>({id:`c${i}`,title:`Criterium ${i+1}`,description:('Een concreet beschreven verwachting. ').repeat(26),weight:1}));
@@ -56,7 +56,7 @@ test('version 7 uses a 1–10 scale with 5.5 exactly under the central criterion
 });
 test('legacy strings and object notes retain their neutral previous-feedback meaning',()=>{
  const old=build([criteria[0]],{choices:{one:0},feedback:{one:'Behoud eerdere feedback'}},'Oud',6);
- assert.ok(old.output().includes(String.raw`(Feedback \(eerdere versie\)) Tj`));assert.ok(old.output().includes('(Behoud eerdere feedback) Tj'));assert.ok(old.output().includes('(Cijfer: 0,0) Tj'));
+ assert.ok(old.output().includes(String.raw`(Feedback \(eerdere versie\)) Tj`));assert.ok(old.output().includes('(Behoud eerdere feedback) Tj'));assert.ok(!old.output().includes('(Cijfer: 0,0) Tj'));
  const migrated=build([criteria[0]],{choices:{one:6},feedback:{one:{improvements:'Actueel advies',strengths:'Sterk resultaat',note:'Bestaande notitie'}}},'Nieuw',7);
  for(const text of ['Actueel advies','Sterk resultaat','Bestaande notitie']) assert.ok(migrated.output().includes(text));
 });

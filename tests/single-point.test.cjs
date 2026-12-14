@@ -157,3 +157,11 @@ test('earlier pupil links with grades from 1 show the centered new scale and con
  a.run('assessment.choices.onderzoek=0');
  const old=a.run('singlePointAssessmentCard(state.criteria[0],assessment,true)');assert.ok(old.includes('data-sp-min="0"'));assert.equal(a.run('assessment.choices.onderzoek'),0);
 });
+
+test('learner cards hide the separate criterion number while keeping the fixed slider and teacher number',()=>{
+ const a=setup();a.run('assessment.choices={onderzoek:6.7,ontwerp:8}');
+ const pupil=a.run('singlePointAssessmentCard(state.criteria[0],assessment,true)');
+ const teacher=a.run('singlePointAssessmentCard(state.criteria[0],assessment,false)');
+ assert.ok(!pupil.includes('class="sp-score-value"'));assert.ok(pupil.includes('sp-fixed-range'));
+ assert.ok(teacher.includes('class="sp-score-value"'));assert.ok(teacher.includes('6,7'));
+});
