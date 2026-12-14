@@ -39,3 +39,4 @@ html[data-rubric-type="single-point"] .live-result{grid-template-columns:1fr;tex
 @media(max-width:650px){.sp-card-content{grid-template-columns:repeat(2,minmax(0,1fr))}.sp-assessment-fields{display:contents}.sp-center-criterion{grid-column:1/-1;grid-row:1}.sp-score-area{grid-column:1/-1;grid-row:2}.sp-improvements{grid-column:1;grid-row:3}.sp-strengths{grid-column:2;grid-row:3}.sp-assessment-fields textarea{font-size:16px}}
 @media(max-width:450px){.sp-improvements,.sp-strengths{grid-column:1/-1}.sp-strengths{grid-row:4}}
 .sp-center-criterion .sp-reference-text{align-items:flex-start}
+.sp-center-criterion .sp-reference-text{text-align:left;justify-content:flex-start}
