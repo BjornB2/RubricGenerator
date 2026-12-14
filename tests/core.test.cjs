@@ -30,31 +30,31 @@ test('rubric-only import asks specifically before discarding a class and can be 
 test('import explains the actual original or linear grading and rounding',()=>{
  const a=app();const old={...fixture(3),version:3};delete old.rounding;
  a.run(`prepareImport(${JSON.stringify(old)})`);assert.match(a.node('#importGradingSummary').textContent,/50%.*6,0.*halve cijfers/);
- a.node('#importRubricOnly').listeners.click();assert.match(a.node('#legacyGradingSummary').textContent,/50%.*6,0/);assert.match(a.node('#convertKeepLabel').textContent,/halve cijfers/);
+ a.node('#importRubricOnly').listeners.click();assert.match(a.node('#legacyGradingSummary').textContent,/50%.*6,0/);assert.match(a.node('#legacyGradingSummary').textContent,/halve cijfers/);
  const modern={...fixture(3),version:5,levelNames:['0 punten','1 punt','2 punten'],grading:{mode:'linear'}};
  a.run(`prepareImport(${JSON.stringify(modern)})`);assert.match(a.node('#importGradingSummary').textContent,/Lineair.*50%.*5,5.*één decimaal/);
  a.run(`prepareImport(${JSON.stringify({...modern,grading:{mode:'custom',sixAt:65}})})`);assert.match(a.node('#importGradingSummary').textContent,/65%.*6,0/);
  a.run("prepareImport({type:'rubricbouwer-leerlingen',students:['Voorbeeld']})");assert.equal(a.node('#importGradingSummary').hidden,true);
 });
-test('rubric-only import from a graded class removes grading protection and permits explicit linear conversion',()=>{
+test('rubric-only import from a graded class removes grading protection and permits explicit N-term conversion',()=>{
  const a=app();const rubric={...fixture(3),version:3,gradingLocked:true,gradingCriteria:['one','two']};delete rubric.rounding;
  const payload={type:'rubricbouwer-beoordelingen',version:1,rubric,assessments:[{id:'student',student:'Voorbeeld',choices:{one:1,two:1}}]};
  a.run(`prepareImport(${JSON.stringify(payload)})`);a.node('#importRubricOnly').listeners.click();
  assert.equal(a.run('state.gradingLocked'),false);assert.equal(a.run('state.gradingCriteria'),undefined);assert.equal(a.run('assessment.student'),'');assert.equal(a.run('Object.keys(assessment.choices).length'),0);
- assert.equal(a.node('#convertRubricLockExplanation').hidden,true);assert.equal(a.node('#conversionNormOptions').hidden,false);assert.equal(a.node('#convertLinearChoice').disabled,false);
+ assert.equal(a.node('#convertRubricLockExplanation').hidden,true);assert.equal(a.node('#confirmConvertRubric').disabled,false);
  assert.equal(a.run('state.rounding'),'half');assert.equal(a.run('gradeFor(1,2)'),6);
- a.node('#convertLinearChoice').checked=true;a.node('#confirmConvertRubric').listeners.click();assert.equal(a.run('state.grading.mode'),'linear');assert.equal(a.run('gradeFor(1,2)'),5.5);
+ a.node('#confirmConvertRubric').listeners.click();assert.equal(a.run('state.grading.mode'),'nterm');assert.equal(a.run('gradeFor(1,2)'),5.5);
 });
 test('opening a legacy class immediately offers one dialog and keeping it preserves all grades',()=>{
  const a=app();const payload={type:'rubricbouwer-beoordelingen',version:1,rubric:{...fixture(3),version:3},assessments:[{id:'student',student:'Voorbeeld',choices:{one:1,two:1}}]};delete payload.rubric.rounding;
  a.run(`prepareImport(${JSON.stringify(payload)})`);a.node('#importRubricAndAssessments').listeners.click();
- assert.equal(a.node('#convertRubricDialog').open,true);assert.equal(a.node('#conversionNormOptions').hidden,true);assert.equal(a.node('#convertLinearChoice').disabled,true);assert.equal(a.run('gradeFor(assessmentScore(),maxPoints())'),6);
+ assert.equal(a.node('#convertRubricDialog').open,true);assert.equal(a.node('#convertRubricLockExplanation').hidden,false);assert.equal(a.run('gradeFor(assessmentScore(),maxPoints())'),6);
  a.node('#cancelConvertRubric').listeners.click();assert.equal(a.run('state.version'),4);assert.equal(a.run('state.rounding'),'half');assert.equal(a.run('assessment.student'),'Voorbeeld');
- a.run('showLegacyFormatDialog()');a.node('#confirmConvertRubric').listeners.click();assert.equal(a.run('state.version'),5);assert.equal(a.run('gradeFor(assessmentScore(),maxPoints())'),6);assert.equal(a.run('conversionNeedsSave'),true);
+ a.run('showLegacyFormatDialog()');a.node('#confirmConvertRubric').listeners.click();assert.equal(a.run('state.version'),5);assert.equal(a.run('gradeFor(assessmentScore(),maxPoints())'),5.5);assert.equal(a.run('conversionNeedsSave'),true);
 });
-test('legacy design offers a norm choice; modern imports and read-only views get no legacy prompt',()=>{
+test('legacy design offers explicit conversion; modern imports and read-only views get no legacy prompt',()=>{
  const a=app();a.run(`prepareImport(${JSON.stringify(fixture(3))})`);a.node('#importRubricOnly').listeners.click();
- assert.equal(a.node('#convertRubricDialog').modalCount,1);assert.equal(a.node('#conversionNormOptions').hidden,false);assert.equal(a.node('#convertLinearChoice').disabled,false);
+ assert.equal(a.node('#convertRubricDialog').modalCount,1);assert.equal(a.node('#confirmConvertRubric').disabled,false);
  a.node('#cancelConvertRubric').listeners.click();a.run('sharedLinkMode=true;showLegacyFormatDialog()');assert.equal(a.node('#convertRubricDialog').modalCount,1);
  const b=app();const modern={...fixture(3),version:5,levelNames:['0 punten','1 punt','2 punten'],grading:{mode:'linear'}};b.run(`prepareImport(${JSON.stringify(modern)})`);b.node('#importRubricOnly').listeners.click();assert.equal(b.node('#convertRubricDialog').modalCount,undefined);
 });
@@ -151,8 +151,7 @@ test('first assessment makes grading and rounding lock sticky and persisted acro
  const a=app();a.run(`state=normalizeState({...${JSON.stringify(fixture(3))},version:5,grading:{mode:'custom',sixAt:70}});assessment.choices.one=0;saveAssessmentBook()`);
  assert.equal(a.run('state.gradingLocked'),true);assert.equal(JSON.parse(a.saved.get('rubricbouwer.v1')).gradingLocked,true);
  a.node('#gradeRounding').listeners.change({target:{value:'half'}});assert.equal(a.run('state.rounding'),'decimal');
- a.node('#gradingMode').listeners.change({target:{value:'linear'}});assert.equal(a.run('state.grading.mode'),'custom');
- a.node('#gradingSixAt').listeners.change({target:{value:'40'}});assert.equal(a.run('state.grading.sixAt'),70);
+ a.node('#gradingNterm').listeners.change({target:{value:'1.5'}});assert.equal(a.run('state.grading.mode'),'custom');assert.equal(a.run('state.grading.sixAt'),70);
  a.node('#levelCount').listeners.change({target:{value:'5'}});assert.equal(a.run('state.levelNames.length'),3);
  a.run('assessment.choices={};saveAssessmentBook()');assert.equal(a.run('state.gradingLocked'),true);
  a.run("restoreStudentList({type:'rubricbouwer-leerlingen',students:['Nieuwe naam']})");assert.equal(a.run('state.gradingLocked'),true);
@@ -166,18 +165,20 @@ test('legacy local and full assessment imports reconstruct protection including 
  a.run(`restoreAssessmentExport(${JSON.stringify(payload)})`);assert.equal(a.run('state.gradingLocked'),true);assert.equal(a.run('gradeListData().rows[0].grade'),2.5);
  a.run(`importRubricOnly(${JSON.stringify(payload)})`);assert.equal(a.run('state.gradingLocked'),false);assert.equal(a.run('assessmentBook.assessments[0].student'),'');
 });
-test('conversion of a graded legacy rubric preserves grades, criteria and rounding',()=>{
+test('explicit conversion of a graded legacy rubric recalculates while retaining choices and structural protection',()=>{
  const a=app();const f={...fixture(3),version:3};delete f.rounding;
- a.run(`state=normalizeState(${JSON.stringify(f)});assessment.student='Behoud';assessment.choices={one:1,two:2};saveAssessmentBook()`);
- const before=a.run('gradeFor(assessmentScore(),maxPoints())');a.run('convertRubric(true)');assert.equal(a.run('state.version'),4);
- a.run('convertRubric(false)');assert.equal(a.run('state.version'),5);assert.equal(a.run('state.grading.sixAt'),50);assert.equal(a.run('state.rounding'),'half');assert.equal(a.run('state.gradingLocked'),true);assert.equal(a.run('gradeFor(assessmentScore(),maxPoints())'),before);assert.equal(a.run('assessment.student'),'Behoud');assert.equal(a.run('assessment.choices.one'),1);assert.equal(a.run('conversionNeedsSave'),true);
+ a.run(`state=normalizeState(${JSON.stringify(f)});assessment.student='Behoud';assessment.choices={one:1,two:1};saveAssessmentBook()`);
+ assert.equal(a.run('gradeFor(assessmentScore(),maxPoints())'),6);
+ a.run('convertRubric()');assert.equal(a.run('state.version'),5);assert.equal(a.run('state.grading.mode'),'nterm');assert.equal(a.run('state.grading.n'),1);assert.equal(a.run('state.rounding'),'decimal');assert.equal(a.run('state.gradingLocked'),true);assert.equal(a.run('gradeFor(assessmentScore(),maxPoints())'),5.5);assert.equal(a.run('assessment.student'),'Behoud');assert.equal(a.run('assessment.choices.one'),1);assert.equal(a.run('conversionNeedsSave'),true);
  assert.deepEqual(JSON.parse(a.run('JSON.stringify(state.levelNames)')),['0 punten','1 punt','2 punten']);
- a.run('copyRubricWithoutAssessments()');assert.equal(a.run('state.grading.mode'),'linear');assert.equal(a.run('state.rounding'),'decimal');assert.equal(a.run('state.gradingLocked'),false);assert.equal(a.run('assessment.student'),'');assert.equal(a.run('Object.keys(assessment.choices).length'),0);
+ a.node('#gradingNterm').listeners.change({target:{value:'1.5'}});assert.equal(a.run('gradeFor(assessmentScore(),maxPoints())'),6);
+ a.run('copyRubricWithoutAssessments()');assert.equal(a.run('state.grading.mode'),'nterm');assert.equal(a.run('state.grading.n'),1);assert.equal(a.run('state.rounding'),'decimal');assert.equal(a.run('state.gradingLocked'),false);assert.equal(a.run('assessment.student'),'');assert.equal(a.run('Object.keys(assessment.choices).length'),0);
 });
-test('ungraded conversion can explicitly choose linear; locked rubric export retains protection',()=>{
- const a=app();a.run(`state=normalizeState(${JSON.stringify(fixture(4))});convertRubric(true)`);assert.equal(a.run('state.version'),5);assert.equal(a.run('state.grading.mode'),'linear');assert.equal(a.run('gradeFor(5,10)'),5.5);
+test('converted N-term survives full class export and remains editable after reopening',()=>{
+ const a=app();a.run(`state=normalizeState(${JSON.stringify(fixture(4))});convertRubric()`);assert.equal(a.run('state.version'),5);assert.equal(a.run('state.grading.mode'),'nterm');assert.equal(a.run('gradeFor(5,10)'),5.5);
  a.run("assessment.student='Leerling';assessment.choices.one=1;saveAssessmentBook()");const data=a.run('JSON.stringify(assessmentExportData())');
- const b=app();b.run(`restoreAssessmentExport(${data})`);assert.equal(b.run('state.gradingLocked'),true);assert.equal(b.run('state.grading.mode'),'linear');assert.equal(b.run('state.version'),5);
+ const b=app();b.run(`restoreAssessmentExport(${data})`);assert.equal(b.run('state.gradingLocked'),true);assert.equal(b.run('state.grading.mode'),'nterm');assert.equal(b.run('state.version'),5);
+ b.node('#gradingNterm').listeners.change({target:{value:'0.5'}});assert.equal(b.run('state.grading.n'),.5);
 });
 test('actual loading of old pupil links preserves old grading and local data remains untouched',async()=>{
  for(const version of [3,4]) {
@@ -202,7 +203,7 @@ test('snapshot explanation opens after successful clipboard write only and respe
  await b.run('makeShareLink(false)');assert.equal(b.node('#shareSnapshotDialog').modalCount,undefined);assert.equal(b.node('#toast').textContent,'Deellink maken is niet gelukt.');
 });
 test('new pupil links preserve both custom and linear grading and point-level names',async()=>{
- for(const grading of [{mode:'linear'},{mode:'custom',sixAt:70}]) {
+ for(const grading of [{mode:'linear'},{mode:'custom',sixAt:70},{mode:'nterm',n:0},{mode:'nterm',n:1.5},{mode:'nterm',n:2}]) {
   const a=app();const rubric={...fixture(3),version:5,grading,levelNames:['0 punten','1 punt','2 punten']};
   a.run(`importRubricOnly(${JSON.stringify(rubric)});assessment.student='Leerling';assessment.choices={one:1,two:1};saveAssessmentBook()`);
   const grade=a.run('gradeFor(assessmentScore(),maxPoints())');const url=await a.run('createShareUrl(assessment)');
@@ -236,7 +237,7 @@ test('conversion save reminder survives reload and only clears after rubric-bear
 });
 test('new linear and custom rubric PDFs contain the grade from their own calculation',()=>{
  const {jsPDF}=require('../vendor/jspdf.umd.min.js');require('../vendor/jspdf.plugin.autotable.min.js').applyPlugin(jsPDF);
- for(const grading of [{mode:'linear'},{mode:'custom',sixAt:60}]) {
+ for(const grading of [{mode:'linear'},{mode:'custom',sixAt:60},{mode:'nterm',n:0.5},{mode:'nterm',n:1.5}]) {
   const a=app();a.context.window.jspdf={jsPDF};
   const rubric={...fixture(3),version:5,levelNames:['0 punten','1 punt','2 punten'],grading};
   a.run(`importRubricOnly(${JSON.stringify(rubric)});assessment.student='Voorbeeld';assessment.choices={one:1,two:1};saveAssessmentBook()`);

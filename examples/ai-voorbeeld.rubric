@@ -22,6 +22,7 @@
     }
   ],
   "grading": {
-    "mode": "linear"
+    "mode": "nterm",
+    "n": 1
   }
 }

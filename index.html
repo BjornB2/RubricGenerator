@@ -22,7 +22,7 @@
   <meta name="twitter:description" content="Ontwerp duidelijke rubrics, beoordeel leerlingen online en download printklare PDF’s, volledig in je eigen browser.">
   <meta name="twitter:image" content="https://onlinerubric.nl/og.png">
   <title>OnlineRubric</title>
-  <link rel="stylesheet" href="styles.css?v=58">
+  <link rel="stylesheet" href="styles.css?v=nt1-58">
   <link rel="stylesheet" href="navigation.css?v=3">
   <link rel="stylesheet" href="enhancements.css?v=3">
 </head>
@@ -125,17 +125,12 @@
         <p id="conversionSaveNotice" class="dialog-warning field-wide" role="status" hidden>Rubric omgezet. Sla het bestand opnieuw op om de wijzigingen te bewaren.</p>
         <div id="levelNamesFields" class="level-names-fields field-wide" hidden></div>
         <div class="grading-settings field-wide">
-          <h3>Cijferberekening</h3>
+          <div id="ntermField" class="nterm-field"><div class="nterm-label"><label for="gradingNterm">N-term</label><button id="ntermHelpButton" type="button" class="nterm-help" aria-label="Uitleg over de N-term" aria-haspopup="dialog" aria-controls="ntermHelpDialog">?</button></div><input id="gradingNterm" type="number" min="0" max="2" step="0.1" value="1.0" aria-describedby="ntermExplanation gradingExampleHelp"></div>
+          <p id="ntermExplanation" class="grading-explanation">Standaard 1,0 · Gebruikelijk 0,0–2,0<br>Moeilijkere opdracht? Een hogere N-term geeft een hoger cijfer bij hetzelfde aantal punten.</p>
+          <p id="gradingExampleHelp" class="grading-explanation" aria-live="polite"></p>
           <p id="gradingSummary" class="grading-explanation"></p>
-          <p id="gradingLockedNotice" class="grading-explanation" hidden>Er zijn al beoordelingen ingevuld. Normering, afronding en het aantal niveaus staan vast. Weegfactoren kun je na bevestiging wijzigen; bestaande cijfers worden dan opnieuw berekend.</p>
-          <details id="gradingDetails"><summary>Normering aanpassen</summary>
-            <div class="grading-controls">
-              <label class="field">Berekening<select id="gradingMode"><option value="linear">Lineair van 1 tot 10</option><option value="custom">Aangepast: zelf bepalen waar de 6 ligt</option></select></label>
-              <label id="gradingSixAtField" class="field" hidden>Een 6 bij dit percentage punten<input id="gradingSixAt" type="number" min="1" max="99" step="any" value="50"></label>
-              <p id="gradingExampleHelp" class="grading-explanation"></p>
-              <div class="grading-trial"><label for="gradingTrial">Cijfer uitproberen: <output id="gradingTrialPoints"></output></label><input id="gradingTrial" type="range" min="0" max="20" value="10"><p>Eindcijfer: <output id="gradingTrialGrade"></output></p></div>
-            </div>
-          </details>
+          <p id="gradingLockedNotice" class="grading-explanation" hidden>Er zijn al beoordelingen ingevuld. Het aantal niveaus en de afronding staan vast. De N-term en weegfactoren kun je wijzigen; cijfers worden dan opnieuw berekend. Eerder verstuurde deellinks blijven ongewijzigd. Deel gewijzigde beoordelingen opnieuw.</p>
+          <div class="grading-trial"><label for="gradingTrial">Probeer een puntenscore: <output id="gradingTrialPoints"></output></label><input id="gradingTrial" type="range" min="0" max="20" value="10"><p>Eindcijfer: <output id="gradingTrialGrade"></output></p></div>
           <button id="copyWithoutAssessments" type="button" class="button button-ghost" hidden>Kopie maken zonder beoordelingen</button>
         </div>
       </div>
@@ -179,12 +174,12 @@
 
       <section class="help-grid">
         <article><h2>Puntniveaus en weegfactoren</h2><p>Drie niveaus leveren standaard 0, 1 of 2 punten op; bij vier niveaus zijn dat 0 tot en met 3 punten en bij vijf 0 tot en met 4. De beschrijving in elk vak maakt het kwaliteitsverschil duidelijk. Een criterium dat 2× meetelt, levert bij drie niveaus 0, 2 of 4 punten op.</p></article>
-        <article><h2>Hoe ontstaat het cijfer?</h2><p>Nieuwe rubrics rekenen standaard lineair van 1 tot 10: 0% van de punten geeft een 1,0, 50% geeft een 5,5 en 100% geeft een 10. Cijfers worden standaard op één decimaal afgerond. Je kunt ook kiezen voor halve cijfers.</p></article>
-        <article><h2>Normering aanpassen</h2><p>Onder <strong>Rubricinstellingen → Normering aanpassen</strong> kun je kiezen bij welk percentage punten een 6 hoort. De cijferproef laat zien wat de instelling betekent. Zodra een beoordeling is ingevuld, staan de normering, afronding en het aantal niveaus vast. Met <strong>Kopie maken zonder beoordelingen</strong> begin je een aanpasbare kopie.</p></article>
+        <article><h2>Hoe ontstaat het cijfer?</h2><p>Nieuwe rubrics gebruiken standaard N-term 1,0. Dat is een lineaire schaal van 1 tot 10: 0% van de punten geeft een 1,0, 50% geeft een 5,5 en 100% geeft een 10. Cijfers worden standaard op één decimaal afgerond. Je kunt ook kiezen voor halve cijfers.</p></article>
+        <article><h2>Normering aanpassen</h2><p>Bij <strong>Rubricinstellingen</strong> staat de N-term direct in beeld. Standaard is deze 1,0. Een hogere N-term geeft bij hetzelfde aantal punten een hoger cijfer; een lagere N-term een lager cijfer. Het vraagteken legt de berekening uit en met de puntenslider probeer je het effect uit. Je kunt de N-term ook na het beoordelen wijzigen. Cijfers worden opnieuw berekend; deel gewijzigde beoordelingen opnieuw. Het aantal niveaus en de afronding staan na de eerste beoordeling vast.</p></article>
         <article><h2>Een weegfactor achteraf wijzigen</h2><p>Een weegfactor mag ook na het beoordelen worden aangepast. Je krijgt eerst een bevestiging: de bestaande cijfers worden opnieuw berekend. Eerder verstuurde deellinks veranderen niet. Kopieer en deel aangepaste beoordelingen daarom opnieuw.</p></article>
         <article><h2>Leerlingen en groepen importeren</h2><p>Gebruik op <strong>Rubric invullen</strong> de knop <strong>Leerlingen importeren</strong> of <strong>Groepen importeren</strong>. Je kunt een Magister-CSV, een opgeslagen lijst of de lijst uit een compleet klasbestand openen. Bij een Magister-leerlinglijst kies je voornamen of volledige namen. De lijst vervangt je huidige leerlingen of groepen én hun beoordelingen; je rubric blijft behouden.</p></article>
         <article><h2>Bestanden openen</h2><p><strong>Bestand openen</strong> in het menu blijft geschikt voor rubrics, lijsten, klasbestanden en Magister-CSV’s. Bij een klasbestand kies je welke onderdelen je wilt openen. <strong>Alleen rubric openen</strong> neemt het ontwerp en de cijferinstellingen over, zonder leerlingen, beoordelingen of hun vergrendeling.</p></article>
-        <article><h2>Een oudere rubric openen</h2><p>Bij het openen van een oudere rubric verschijnt een keuze: <strong>Oude versie blijven gebruiken</strong> of <strong>Omzetten</strong> naar puntniveaus. De importmelding vermeldt de normering en afronding. Oorspronkelijk geeft 50% van de punten een 6,0; de nieuwe lineaire standaard geeft dan een 5,5. Bij bestaande beoordelingen blijven normering, afronding en cijfers bij omzetting behouden. Zonder beoordelingen kun je bewust voor de nieuwe standaard kiezen. Sla het bestand na omzetting opnieuw op.</p></article>
+        <article><h2>Een oudere rubric openen</h2><p>Bij het openen van een oudere rubric verschijnt een keuze: <strong>Oude versie blijven gebruiken</strong> of <strong>Omzetten</strong> naar puntniveaus. De importmelding vermeldt de normering en afronding. Zolang je de oude versie blijft gebruiken, blijven cijfers gelijk. Omzetten gebruikt N-term 1,0: bij 50% van de punten verandert een 6,0 in een 5,5. Ook bestaande cijfers worden opnieuw berekend. Daarna is de N-term aanpasbaar. Eerder verstuurde deellinks blijven ongewijzigd; deel gewijzigde beoordelingen opnieuw. Sla het bestand na omzetting opnieuw op.</p></article>
         <article><h2>Bewaren in de browser of als bestand</h2><p><strong>Bewaard in deze browser</strong> betekent dat je hier later verder kunt werken. Het is geen reservekopie op je computer. Kies <strong>Bestand opslaan</strong> en vervolgens alleen de rubric, alleen de lijst of alles inclusief beoordelingen. Gebruik <strong>Alles opslaan</strong> om een complete klas te bewaren. Download een bestand voordat je op een andere computer verdergaat.</p></article>
         <article><h2>Een deellink is een momentopname</h2><p>Een leerlinglink toont alleen de rubric en beoordeling van die ene leerling of groep, zonder toegang tot de editor of de rest van de klas. Latere wijzigingen verschijnen niet in een eerder gemaakte link. Maak en verstuur na wijzigingen een nieuwe link. Bij het kopiëren verschijnt hierover een melding die je voor deze browser kunt uitschakelen. Oude deellinks behouden hun oorspronkelijke cijferberekening.</p></article>
         <article><h2>Resultaten en PDF’s</h2><p>In <strong>Resultatenoverzicht</strong> zie je cijfers, kengetallen en verdelingen. Download een CSV of kies een PDF met de cijferlijst, klassikale statistieken zonder namen, of beide. In <strong>Rubric invullen</strong> kun je één beoordeling als PDF downloaden, of via het downloadicoon meerdere beoordelingen samen bewaren.</p></article>
@@ -550,16 +545,23 @@
     <p class="eyebrow">Bestand geopend</p><h2 id="convertRubricTitle">Deze rubric gebruikt een oudere versie</h2>
     <p>Je kunt deze rubric zo blijven gebruiken: de oorspronkelijke niveaunamen, normering en afronding zijn behouden.</p>
     <p id="legacyGradingSummary" class="dialog-warning"></p>
-    <p>Nieuwe rubrics rekenen standaard lineair: 50% van de punten geeft een 5,5.</p>
-    <p>Bij omzetten worden de niveaunamen vervangen door punten. De criteriumteksten, leerlingen en beoordelingen blijven behouden.</p>
-    <p class="dialog-warning">Na het omzetten moet je het bestand opnieuw opslaan. Het eerder opgeslagen bestand wordt niet automatisch bijgewerkt.</p>
-    <p id="convertRubricLockExplanation" class="dialog-warning" hidden>Er zijn al beoordelingen ingevuld. Hun normering en afronding blijven behouden, zodat de cijfers niet veranderen.</p>
+    <p>Omzetten vervangt de niveaunamen door punten en gebruikt N-term 1,0 met afronding op één decimaal. De criteriumteksten, leerlingen en gekozen scores blijven behouden.</p>
+    <p id="conversionChangeDescription" class="dialog-warning">Ook N-term 1,0 wijkt af van de oude normering: bij 50% van de punten wordt een 6,0 een 5,5. De cijfers worden opnieuw berekend. Na omzetting kun je de N-term zelf aanpassen.</p>
+    <p class="dialog-warning">Sla het bestand na omzetting opnieuw op. Het eerder opgeslagen bestand wordt niet automatisch bijgewerkt.</p>
+    <p id="convertRubricLockExplanation" class="dialog-warning" hidden>Er zijn al beoordelingen ingevuld. Omzetten verandert hun cijfers. Eerder verstuurde deellinks blijven de oorspronkelijke beoordeling tonen; kopieer en deel gewijzigde beoordelingen opnieuw.</p>
     <p id="convertUnsupportedNotice" class="dialog-warning" hidden>Deze oudere rubric heeft twee niveaus. Je kunt deze zo blijven gebruiken. Maak een kopie zonder beoordelingen als je naar drie niveaus wilt overstappen.</p>
-    <div id="conversionNormOptions"><p class="grading-explanation">Welke normering wil je na het omzetten gebruiken?</p>
-      <label class="conversion-choice"><input type="radio" name="conversionGrading" value="keep" checked> <span id="convertKeepLabel">Oorspronkelijke normering en afronding behouden</span></label>
-      <label class="conversion-choice"><input id="convertLinearChoice" type="radio" name="conversionGrading" value="linear"> Nieuwe standaard: lineair — 50% van de punten geeft een 5,5. Afronding op één decimaal.</label>
-    </div>
     <div class="import-dialog-actions confirmation-dialog-actions"><button id="cancelConvertRubric" class="button button-ghost" type="button" autofocus>Oude versie blijven gebruiken</button><button id="confirmConvertRubric" class="button button-accent" type="button">Omzetten</button></div>
+  </div></dialog>
+  <dialog class="import-dialog" id="ntermHelpDialog" aria-labelledby="ntermHelpTitle" tabindex="-1"><div class="import-dialog-content">
+    <p class="eyebrow">Normering</p><h2 id="ntermHelpTitle">Hoe werkt de N-term?</h2>
+    <p>De N-term is de standaardmethode voor de normering van centrale examens in het voortgezet onderwijs. Hier gebruik je dezelfde rekenmethode voor je rubric; je kiest zelf de N-term.</p>
+    <h3>Standaard: N-term 1,0</h3><p>Bij 1,0 loopt het cijfer lineair van 1 tot 10. De helft van de punten geeft een 5,5.</p>
+    <p class="nterm-formula">Cijfer = 9 × (behaalde punten ÷ maximale punten) + N</p>
+    <h3>Wat verandert er als je N aanpast?</h3><ul><li>Een hogere N-term geeft bij hetzelfde aantal punten een hoger cijfer. Daarmee kun je een moeilijkere opdracht compenseren.</li><li>Een lagere N-term geeft bij hetzelfde aantal punten een lager cijfer.</li><li>Bij 50% van de punten geeft N = 0,5 een 5,0; N = 1,0 een 5,5; en N = 1,5 een 6,0.</li></ul>
+    <h3>Grensformules bij lage en hoge scores</h3><p>Bij N ≠ 1,0 gelden ook grensformules. Daardoor blijft 0 punten een 1 en alle punten een 10. De verandering is bij de uiteinden dus kleiner dan rond het midden.</p><p>Noem het behaalde deel van de punten <strong>r</strong> (bijvoorbeeld 0,5 voor 50%). De berekening is dan:</p>
+    <div class="nterm-formula"><strong>N &gt; 1,0:</strong> neem de laagste uitkomst van<ul><li>9 × r + N</li><li>1 + 18 × r</li><li>5,5 + 4,5 × r</li></ul><strong>N &lt; 1,0:</strong> neem de hoogste uitkomst van<ul><li>9 × r + N</li><li>1 + 4,5 × r</li><li>18 × r − 8</li></ul></div>
+    <p>OnlineRubric past deze grenzen automatisch toe en rondt daarna af volgens je gekozen instelling.</p><p><a href="https://www.examenblad.nl/system/files/2017/De_N-term_in_werking.pdf" target="_blank" rel="noopener noreferrer">Officiële uitleg: de N-term in werking</a></p>
+    <div class="import-dialog-actions"><button id="closeNtermHelp" class="button button-accent" type="button">Sluiten</button></div>
   </div></dialog>
   <dialog class="import-dialog" id="weightChangeDialog" aria-labelledby="weightChangeTitle" aria-describedby="weightChangeSummary weightChangeDescription"><div class="import-dialog-content">
     <p class="eyebrow">Bestaande beoordelingen</p><h2 id="weightChangeTitle">Weegfactor wijzigen?</h2>
@@ -578,8 +580,8 @@
   <script src="vendor/jspdf.umd.min.js"></script>
   <script src="vendor/jspdf.plugin.autotable.min.js"></script>
   <script src="vendor/jszip.min.js"></script>
-  <script src="app.js?v=64"></script>
+  <script src="app.js?v=nt1-64"></script>
   <script src="navigation.js?v=4"></script>
-  <script src="enhancements.js?v=5"></script>
+  <script src="enhancements.js?v=nt1-5"></script>
 </body>
 </html>

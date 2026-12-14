@@ -14,7 +14,7 @@ const defaultState = () => ({
   version: 5,
   rubricType: 'levels',
   rounding: 'decimal',
-  grading: {mode:'linear'},
+  grading: {mode:'nterm',n:1},
   gradingLocked: false,
   title: '',
   levelNames: pointNames(3),
@@ -408,7 +408,7 @@ function lockGradingForAssessments(items) {
 }
 function levelTitle(index, weight = 1) { return state.version >= 5 ? pointName(index * weight) : state.levelNames[index].trim() || `Niveau ${index+1}`; }
 function gradingIsLocked() { return state.gradingLocked === true; }
-function preventLockedGrading() { if (!gradingIsLocked()) return false; showToast('De cijferberekening staat vast. Maak een kopie zonder beoordelingen om deze te wijzigen.',6000); return true; }
+function preventLockedGrading() { if (!gradingIsLocked()) return false; showToast('Het aantal niveaus, de criteria en de afronding staan vast. Maak een kopie zonder beoordelingen om deze te wijzigen.',6000); return true; }
 async function changeCriterionWeight(item, weight) {
   if (!Number.isInteger(weight) || weight < 1 || weight > 3) return false;
   if (weight === item.weight) return true;
@@ -433,8 +433,10 @@ function finishWeightChange(approved) {
 }
 function renderGradingTrial() {
   const max = maxPoints(), slider = $('#gradingTrial');
+  const oldMax = Number(slider.max) || 20;
+  const oldValue = slider.value === '' ? oldMax/2 : Number(slider.value);
+  const score = Math.max(0,Math.min(max,Math.round(oldMax === max ? oldValue : oldValue/oldMax*max)));
   slider.max = max || 1; slider.disabled = !max;
-  const score = Math.min(Number(slider.value) || 0,max);
   slider.value = score;
   $('#gradingTrialPoints').textContent = `${score} van ${max} punten`;
   $('#gradingTrialGrade').textContent = max ? gradeFor(score,max).toFixed(1).replace('.',',') : 'Voeg eerst een criterium toe';
@@ -446,55 +448,59 @@ function renderGradingSettings() {
   const prefixes = {3:'Drie niveaus: een compacte schaal.',4:'Vier niveaus: meer onderscheid in kwaliteit.',5:'Vijf niveaus: fijnere verschillen in kwaliteit.'};
   $('#levelCountHelp').textContent = count === 2 ? 'Deze oudere rubric heeft twee niveaus. De oorspronkelijke beoordeling blijft behouden.' : `${prefixes[count]} Per criterium kies je ${levelIndices().map(i=>i).join(', ').replace(/, ([^,]*)$/, ' of $1')} punten.`;
   $('#levelNamesFields').hidden = !legacy;
-  $('#legacyFormatNotice').hidden = !legacy;
+  $('#legacyFormatNotice').hidden = !legacy && state.grading.mode === 'nterm';
   $('#openConvertRubric').disabled = count === 2;
   $('#conversionSaveNotice').hidden = !conversionNeedsSave;
-  $('#gradingMode').value = state.grading.mode;
-  $('#gradingSixAt').value = state.grading.sixAt || 50;
-  $('#gradingSixAtField').hidden = state.grading.mode !== 'custom';
-  ['gradeRounding','gradingMode','gradingSixAt'].forEach(id => { $(`#${id}`).disabled = locked; });
+  const nterm = state.grading.mode === 'nterm';
+  $('#ntermField').hidden = !nterm;
+  $('#ntermExplanation').hidden = !nterm;
+  $('#gradingNterm').value = nterm ? state.grading.n.toFixed(1) : '1.0';
+  $('#gradeRounding').disabled = locked;
   $('#gradingLockedNotice').hidden = !locked;
+  $('#gradingLockedNotice').textContent = state.grading.mode === 'nterm' ? 'Er zijn al beoordelingen ingevuld. Het aantal niveaus en de afronding staan vast. De N-term en weegfactoren kun je wijzigen; cijfers worden dan opnieuw berekend. Eerder verstuurde deellinks blijven ongewijzigd. Deel gewijzigde beoordelingen opnieuw.' : 'Er zijn al beoordelingen ingevuld. De oorspronkelijke normering blijft behouden totdat je bewust omzet. Het aantal niveaus en de afronding staan vast. Weegfactoren kun je na bevestiging wijzigen.';
   $('#copyWithoutAssessments').hidden = !locked && count !== 2;
-  $('#gradingSummary').textContent = state.grading.mode === 'linear' ? 'Lineair: 0% → 1 · 50% → 5,5 · 100% → 10' : `Aangepast: 0% → 1 · ${state.grading.sixAt}% → 6 · 100% → 10`;
-  const max = maxPoints();
-  $('#gradingExampleHelp').textContent = state.grading.mode === 'linear' ? 'Elke extra punt verhoogt het cijfer evenveel.' : `Bij ${max} punten maximaal geeft ${(max*state.grading.sixAt/100).toLocaleString('nl-NL',{maximumFractionDigits:2})} punten een 6.`;
+  $('#gradingSummary').textContent = gradingNormDescription(state);
+  $('#gradingSummary').hidden = nterm;
+  $('#gradingExampleHelp').textContent = nterm ? 'Bij 50% van de punten: een ' + gradeFor(1,2).toFixed(1).replace('.',',') + '.' : 'Oorspronkelijke normering behouden. Omzetten naar N-term 1,0 verandert de cijfers.';
   renderGradingTrial();
 }
-function gradingImportDescription(rubric) {
-  const norm = rubric.grading.mode === 'linear' ? 'Lineair: 50% van de punten geeft een 5,5.' : `Aangepast: ${String(rubric.grading.sixAt).replace('.',',')}% van de punten geeft een 6,0.`;
-  return `${norm} Afronding op ${rubric.rounding === 'half' ? 'halve cijfers' : 'één decimaal'}.`;
+function ntermGrade(ratio, n) {
+  const main = 9 * ratio + n;
+  return n > 1 ? Math.min(main,1+18*ratio,5.5+4.5*ratio) : n < 1 ? Math.max(main,1+4.5*ratio,18*ratio-8) : main;
 }
-function showLegacyFormatDialog() {
-  if (state.version >= 5 || sharedLinkMode) return;
+function gradingNormDescription(rubric) {
+  const g = rubric.grading;
+  return g.mode === 'nterm' ? `N-term ${g.n.toFixed(1).replace('.',',')}: 0 punten geeft een 1; alle punten geeft een 10.` : g.mode === 'linear' ? 'Lineair: 50% van de punten geeft een 5,5.' : `Oorspronkelijke normering: ${String(g.sixAt).replace('.',',')}% van de punten geeft een 6,0.`;
+}
+function gradingImportDescription(rubric) {
+  return `${gradingNormDescription(rubric)} Afronding op ${rubric.rounding === 'half' ? 'halve cijfers' : 'één decimaal'}.`;
+}
+function showLegacyFormatDialog(force = false) {
+  if ((state.version >= 5 && (!force || state.grading.mode === 'nterm')) || sharedLinkMode) return;
   const locked = gradingIsLocked(), unsupported = state.levelNames.length < 3;
   $('#legacyGradingSummary').textContent = `Dit bestand gebruikt: ${gradingImportDescription(state)}`;
-  $('#convertKeepLabel').textContent = `Oorspronkelijk behouden — ${gradingImportDescription(state)}`;
-  $('#convertLinearChoice').disabled = locked || unsupported;
   $('#convertRubricLockExplanation').hidden = !locked;
+  $('#conversionChangeDescription').textContent = state.grading.mode === 'linear' ? 'N-term 1,0 geeft dezelfde cijfers als deze lineaire normering. Na omzetting kun je de N-term zelf aanpassen.' : `Ook N-term 1,0 wijkt af van de oude normering: bij 50% van de punten wordt een ${gradeFor(1,2).toFixed(1).replace('.',',')} een 5,5. De cijfers worden opnieuw berekend. Na omzetting kun je de N-term zelf aanpassen.`;
   $('#convertUnsupportedNotice').hidden = !unsupported;
-  $('#conversionNormOptions').hidden = locked || unsupported;
   $('#confirmConvertRubric').disabled = unsupported;
-  document.querySelector('input[name="conversionGrading"][value="keep"]').checked = true;
-  $('#convertLinearChoice').checked = false;
   $('#convertRubricDialog').showModal();
 }
-function convertRubric(useLinear = false) {
-  if (state.version >= 5 || state.levelNames.length < 3) return;
-  if (useLinear && preventLockedGrading()) return;
+function convertRubric() {
+  if ((state.version >= 5 && state.grading.mode === 'nterm') || state.levelNames.length < 3 || sharedLinkMode) return;
   state.version = 5; state.levelNames = pointNames(state.levelNames.length);
-  if (useLinear) { state.grading = {mode:'linear'}; state.rounding='decimal'; }
+  state.grading = {mode:'nterm',n:1}; state.rounding='decimal';
   setConversionNeedsSave(true);
   renderEditor(); scheduleSave();
   if ($('#fillScreen').classList.contains('active')) renderFill();
   if ($('#classOverviewScreen').classList.contains('active')) renderClassOverview();
   $('#convertRubricDialog').close();
-  showToast('Rubric omgezet. Sla het bestand opnieuw op om de wijzigingen te bewaren.',6500);
+  showToast('Rubric omgezet naar N-term 1,0. Cijfers zijn opnieuw berekend. Sla het bestand opnieuw op en deel gewijzigde beoordelingen opnieuw.',8000);
 }
 function copyRubricWithoutAssessments() {
   if (!window.confirm('Maak een kopie zonder leerlingen en beoordelingen? Je huidige werk wordt vervangen. Sla eerst alles op als je het wilt bewaren.')) return;
   const original = JSON.parse(JSON.stringify(state)), terms = assessmentBook.subjectType;
   const count = Math.max(3, original.levelNames.length);
-  state = {...original,version:5,title:`${original.title.slice(0,110)} (kopie)`,levelNames:pointNames(count),grading:{mode:'linear'},rounding:'decimal',gradingLocked:false,criteria:original.criteria.map(item=>({...item,levels:Array.from({length:count},(_,i)=>item.levels[i] || '')}))};
+  state = {...original,version:5,title:`${original.title.slice(0,110)} (kopie)`,levelNames:pointNames(count),grading:{mode:'nterm',n:1},rounding:'decimal',gradingLocked:false,criteria:original.criteria.map(item=>({...item,levels:Array.from({length:count},(_,i)=>item.levels[i] || '')}))};
   delete state.gradingCriteria;
   resetAssessmentBook(); setSubjectType(terms); setConversionNeedsSave(true);
   renderEditor(); closeFill(); scheduleSave();
@@ -509,7 +515,7 @@ function gradeFor(score, max) {
   const ratio = Math.max(0, Math.min(1, score / max));
   const grading = state.grading || {mode:'custom',sixAt:50};
   const pivot = (grading.sixAt || 50) / 100;
-  const grade = grading.mode === 'linear' ? 1 + 9 * ratio : pivot === .5 ? (ratio <= .5 ? 1 + ratio * 10 : 6 + (ratio - .5) * 8) : ratio <= pivot ? 1 + 5 * ratio / pivot : 6 + 4 * (ratio - pivot) / (1 - pivot);
+  const grade = grading.mode === 'nterm' ? ntermGrade(ratio,grading.n) : grading.mode === 'linear' ? 1 + 9 * ratio : pivot === .5 ? (ratio <= .5 ? 1 + ratio * 10 : 6 + (ratio - .5) * 8) : ratio <= pivot ? 1 + 5 * ratio / pivot : 6 + 4 * (ratio - pivot) / (1 - pivot);
   return Math.max(1, Math.min(10, Math.round(grade * (state.rounding === 'half' ? 2 : 10)) / (state.rounding === 'half' ? 2 : 10)));
 }
 
@@ -518,7 +524,7 @@ function validateRubric(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input) || !Array.isArray(input.criteria)) fail('Dit bestand bevat geen herkenbare rubric met criteria.');
   if (Number(input.version) > 5) fail('Dit rubricbestand gebruikt een nieuwere versie. Open het met een bijgewerkte versie van OnlineRubric.');
   if (input.gradingLocked !== undefined && typeof input.gradingLocked !== 'boolean') fail('Ongeldige bescherming van de cijferberekening.');
-  if (input.grading !== undefined && (!input.grading || !['linear','custom'].includes(input.grading.mode) || (input.grading.mode === 'custom' && (!Number.isFinite(input.grading.sixAt) || input.grading.sixAt <= 0 || input.grading.sixAt >= 100)))) fail('Ongeldige normering. Geef een percentage tussen 0 en 100 voor een 6.');
+  if (input.grading !== undefined && (!input.grading || !['nterm','linear','custom'].includes(input.grading.mode) || (input.grading.mode === 'nterm' && (!Number.isFinite(input.grading.n) || input.grading.n < 0 || input.grading.n > 2 || Math.abs(input.grading.n*10-Math.round(input.grading.n*10)) > 1e-8)) || (input.grading.mode === 'custom' && (!Number.isFinite(input.grading.sixAt) || input.grading.sixAt <= 0 || input.grading.sixAt >= 100)))) fail('Ongeldige normering. Gebruik een N-term van 0,0 tot 2,0 in stappen van 0,1.');
   if (Number(input.version) === 5 && (!input.grading || input.levelNames?.length < 3)) fail('Een nieuwe rubric heeft 3 tot 5 puntniveaus en een normering nodig.');
   if (input.rubricType !== undefined && input.rubricType !== 'levels') fail('Deze rubricsoort wordt nog niet ondersteund. Gebruik een rubric met niveaus.');
   if (typeof input.title !== 'string' || input.title.length > 120) fail('De projectnaam moet tekst van maximaal 120 tekens zijn.');
@@ -779,20 +785,26 @@ $('#rubricTitle').addEventListener('input',event => {
   saveAssessmentBook(); scheduleSave();
 });
 $('#gradeRounding').addEventListener('change',event => { if (preventLockedGrading()) {event.target.value=state.rounding;return;} state.rounding = event.target.value; scheduleSave(); });
-$('#gradingMode').addEventListener('change',event => {
-  if (preventLockedGrading()) {renderGradingSettings();return;}
-  state.grading=event.target.value==='linear'?{mode:'linear'}:{mode:'custom',sixAt:50}; scheduleSave();
+$('#gradingNterm').addEventListener('change',event => {
+  if (state.grading.mode !== 'nterm' || sharedLinkMode) {renderGradingSettings();return;}
+  const n = Number(event.target.value);
+  if (!event.target.value.trim() || !Number.isFinite(n) || n<0 || n>2 || Math.abs(n*10-Math.round(n*10))>1e-8) {
+    showToast('Kies een N-term van 0,0 tot 2,0 in stappen van 0,1.');renderGradingSettings();return;
+  }
+  state.grading={mode:'nterm',n};
+  renderGradingSettings(); scheduleSave();
+  if ($('#fillScreen').classList.contains('active')) renderFill();
+  if ($('#classOverviewScreen').classList.contains('active')) renderClassOverview();
 });
-$('#gradingSixAt').addEventListener('change',event => {
-  if (preventLockedGrading()) {renderGradingSettings();return;}
-  const percent=Number(event.target.value);
-  if (!event.target.value.trim() || !Number.isFinite(percent) || percent<=0 || percent>=100) {showToast('Kies een percentage groter dan 0 en kleiner dan 100.');renderGradingSettings();return;}
-  state.grading={mode:'custom',sixAt:percent};scheduleSave();
+$('#ntermHelpButton').addEventListener('click',()=>{
+  const dialog=$('#ntermHelpDialog');dialog.showModal();dialog.focus({preventScroll:true});dialog.scrollTop=0;
+  requestAnimationFrame(()=>{dialog.scrollTop=0;});
 });
+$('#closeNtermHelp').addEventListener('click',()=>$('#ntermHelpDialog').close());
 $('#gradingTrial').addEventListener('input',renderGradingTrial);
-$('#openConvertRubric').addEventListener('click',showLegacyFormatDialog);
+$('#openConvertRubric').addEventListener('click',()=>showLegacyFormatDialog(true));
 $('#cancelConvertRubric').addEventListener('click',()=>$('#convertRubricDialog').close());
-$('#confirmConvertRubric').addEventListener('click',()=>convertRubric($('#convertLinearChoice').checked));
+$('#confirmConvertRubric').addEventListener('click',()=>convertRubric());
 $('#copyWithoutAssessments').addEventListener('click',copyRubricWithoutAssessments);
 $('#levelCount').addEventListener('change',event => {
   const count = Number(event.target.value), old = state.levelNames.length;
@@ -817,7 +829,7 @@ function gradeBands(max) {
   return [...grouped].map(([grade,scores])=>({grade:String(grade).replace('.',','),range:scores.length===1?String(scores[0]):`${scores[0]}–${scores.at(-1)}`}));
 }
 function analysisColors() { return [[235,113,70],[29,88,116],[18,61,85],[81,121,96],[128,91,150]]; }
-function gradeScaleDescription() { return `${state.grading.mode === 'linear'?'Lineair: 0% = 1 · 50% = 5,5 · 100% = 10':`Aangepast: 0% = 1 · ${state.grading.sixAt}% = 6 · 100% = 10`}. Afronding op ${state.rounding === 'half' ? 'halve cijfers' : 'één decimaal'}.`; }
+function gradeScaleDescription() { return gradingImportDescription(state); }
 
 function openPreview(currentAssessment = null) {
   const valid = validCriteria();

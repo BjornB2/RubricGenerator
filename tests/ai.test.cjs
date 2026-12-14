@@ -37,7 +37,7 @@ test('AI prompt initializes and embeds exactly the downloadable rubric',()=>{
   const match=a.field.value.match(/VOORBEELD VAN HET BESTANDSFORMAAT\n([\s\S]*?)\n\nCONTROLEER VOOR HET AANBIEDEN/);
   assert.ok(match);assert.deepEqual(JSON.parse(match[1]),example);
   assert.match(a.field.value,/version: 5/);assert.match(a.field.value,/3 tot en met 5/);
-  assert.match(a.field.value,/sixAt/);assert.match(a.field.value,/2×/);assert.match(a.field.value,/3×/);
+  assert.match(a.field.value,/"mode":"nterm","n":1/);assert.match(a.field.value,/2×/);assert.match(a.field.value,/3×/);
   assert.match(a.field.value,/https:\/\/onlinerubric\.nl\/rubric\.schema\.json/);
   assert.doesNotMatch(a.field.value,/\.json-bestand|single.point|JSON plakken/);
 });
@@ -80,7 +80,7 @@ test('schema and example agree on v5 point labels, level counts and constraints'
     assert.equal(c.levels.length,example.levelNames.length);assert.ok(c.levels.every(t=>typeof t==='string'&&t.length<=fields.levels.items.maxLength));
     assert.ok(fields.weight.enum.includes(c.weight));
   }
-  assert.equal(example.grading.mode,'linear');
+  assert.equal(example.grading.mode,'nterm');assert.equal(example.grading.n,1);
   const custom=schema.properties.grading.oneOf.find(option=>option.properties.mode.const==='custom');
   assert.equal(custom.properties.sixAt.type,'number');assert.equal(custom.properties.sixAt.exclusiveMinimum,0);assert.equal(custom.properties.sixAt.exclusiveMaximum,100);
   for(const count of [3,4,5]){

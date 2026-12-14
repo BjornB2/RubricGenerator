@@ -166,7 +166,7 @@
   const aiLink = document.createElement('a'); aiLink.href = 'ai.html'; aiLink.className = 'button button-ghost';
   aiLink.textContent = 'Rubric maken met AI';
   const example = {
-    version:5, rubricType:'levels', rounding:'decimal', grading:{mode:'linear'}, subjectType:'student', title:'Ontwerp een duurzame lamp',
+    version:5, rubricType:'levels', rounding:'decimal', grading:{mode:'nterm',n:1}, subjectType:'student', title:'Ontwerp een duurzame lamp',
     levelNames:['0 punten','1 punt','2 punten'],
     criteria:[
       {id:'onderzoek',title:'Onderzoek gebruiken',weight:1,levels:['Ontwerpkeuzes zijn nog niet verbonden aan het onderzoek.','Ontwerpkeuzes zijn onderbouwd met relevante onderzoeksresultaten.','Onderzoeksresultaten zijn afgewogen en leiden aantoonbaar tot ontwerpkeuzes.']},

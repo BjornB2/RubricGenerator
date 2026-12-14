@@ -2,7 +2,7 @@ const exampleRubric = {
   version: 5,
   rubricType: 'levels',
   rounding: 'decimal',
-  grading: { mode: 'linear' },
+  grading: { mode: 'nterm', n: 1 },
   subjectType: 'student',
   title: 'Ontwerpverslag',
   levelNames: ['0 punten', '1 punt', '2 punten'],
@@ -41,7 +41,7 @@ Vraag bij brede termen zoals “kwaliteit”, “creativiteit” of “samenwerk
 
 4. Vat kort samen wat beoordeeld moet worden, wat buiten de beoordeling valt en waaraan een geslaagde uitvoering te herkennen is. Vraag of die interpretatie klopt en of er iets ontbreekt. Wacht op mijn bevestiging voordat je criteria ontwerpt.
 
-5. Bespreek pas daarna het aantal criteria, puntniveaus en de weging. Stel 6 criteria en 3 niveaus als vertrekpunt voor; laat de inhoud en mijn wensen bepalen wat passend is. Alleen 3, 4 of 5 niveaus zijn mogelijk. Gebruik gelijke weging tenzij bepaalde leerdoelen duidelijk belangrijker zijn; licht een voorgestelde hogere weging kort toe. Gebruik standaard lineaire normering van 1 tot 10 en afronding op één decimaal. Vraag niet naar technische cijferinstellingen tenzij ik die zelf ter sprake breng.
+5. Bespreek pas daarna het aantal criteria, puntniveaus en de weging. Stel 6 criteria en 3 niveaus als vertrekpunt voor; laat de inhoud en mijn wensen bepalen wat passend is. Alleen 3, 4 of 5 niveaus zijn mogelijk. Gebruik gelijke weging tenzij bepaalde leerdoelen duidelijk belangrijker zijn; licht een voorgestelde hogere weging kort toe. Gebruik standaard N-term 1,0 en afronding op één decimaal. Vraag niet naar technische cijferinstellingen tenzij ik die zelf ter sprake breng.
 
 6. Toon een compact inhoudelijk voorstel met criteria, beschrijvingen per puntniveau en weging. Vraag wat ik nog wil aanpassen en wacht op mijn akkoord. Maak pas daarna het downloadbare bestand volgens onderstaande bestandsinstructie.
 
@@ -64,7 +64,7 @@ De instructie hieronder bevat ook alle benodigde velden; de specificatie openen 
 - version: 5
 - rubricType: "levels"
 - rounding: "decimal" (standaard, cijfers op één decimaal); alleen als ik daarom vraag "half" (halve cijfers)
-- grading: {"mode":"linear"} voor de standaardnormering: 0% van de punten levert een 1 op, 100% een 10. Alleen als ik een percentage voor een 6 opgeef: {"mode":"custom","sixAt":50}, waarbij sixAt het gevraagde percentage is, groter dan 0 en kleiner dan 100. Het voorbeeld 50 betekent: een 6 bij 50% van de maximale punten. Laat gradingLocked weg.
+- grading: {"mode":"nterm","n":1} voor de standaardnormering met N-term 1,0: 0% geeft een 1, 50% een 5,5 en 100% een 10. Alleen als ik expliciet een andere N-term vraag: zet die bij n (0,0 tot 2,0 in stappen van 0,1). Een hogere N-term geeft bij hetzelfde aantal punten een hoger cijfer; de site past automatisch de officiële grensformules toe. Gebruik geen linear- of custom-normering en laat gradingLocked weg.
 - subjectType: "student" voor losse leerlingen, of "group" als ik groepen beoordeel
 - title: de titel van de opdracht, maximaal 120 tekens
 - levelNames: precies ["0 punten","1 punt","2 punten"] bij 3 niveaus; voeg "3 punten" toe bij 4 niveaus en ook "4 punten" bij 5 niveaus. Gebruik geen eigen niveaunamen. De omschrijvingen maken het kwaliteitsverschil duidelijk.
