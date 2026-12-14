@@ -18,7 +18,7 @@ Je werk wordt automatisch in je browser bewaard. Sla het ook op als `.rubric`-be
 
 ## Een rubric maken met je eigen AI
 
-**Je gebruikt je eigen AI-dienst en je eigen account bij die dienst. OnlineRubric heeft geen ingebouwde AI en biedt geen AI-account aan.**
+**Maak je rubric met je eigen AI-dienst en account. De basisprompt helpt je AI stap voor stap een rubric te maken die je in OnlineRubric kunt openen.**
 
 Op de [AI-hulppagina](https://onlinerubric.nl/ai.html) kopieer je de basisprompt en verstuur je hem naar je eigen AI. Die vraagt door over je opdracht, leerdoelen en eventuele bestanden. Controleer het voorstel en geef akkoord. Download daarna het `.rubric`-bestand en open het in OnlineRubric.
 
