@@ -47,7 +47,7 @@ function buildSinglePointPdf(valid, currentAssessment = null) {
     }
     pdf.setDrawColor(...navy);pdf.setLineWidth(.3);pdf.line(standardX,barY-1,standardX,barY+barH+1);
     pdf.setFont('helvetica','normal');pdf.setFontSize(7);pdf.setTextColor(...muted);
-    pdf.text(String(minimum),x,barY+6);pdf.text('5,5',standardX,barY+6,{align:'center'});pdf.text('10',x+width,barY+6,{align:'right'});
+    pdf.text('Onvoldoende',x,barY+6);pdf.text('Voldoende',standardX,barY+6,{align:'center'});pdf.text('Uitstekend',x+width,barY+6,{align:'right'});
     if (validGrade(grade)) {
       pdf.setFillColor(...orange);
       pdf.circle(x+width*(grade-minimum)/(10-minimum),barY+barH/2,1.65,'F');

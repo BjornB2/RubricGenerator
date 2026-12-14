@@ -165,3 +165,9 @@ test('learner cards hide the separate criterion number while keeping the fixed s
  assert.ok(!pupil.includes('class="sp-score-value"'));assert.ok(pupil.includes('sp-fixed-range'));
  assert.ok(teacher.includes('class="sp-score-value"'));assert.ok(teacher.includes('6,7'));
 });
+
+test('learner scale uses qualitative labels while assessment scale retains numeric labels',()=>{
+ const a=setup();const pupil=a.run('singlePointAssessmentCard(state.criteria[0],assessment,true)');const teacher=a.run('singlePointAssessmentCard(state.criteria[0],assessment,false)');
+ for(const label of ['Onvoldoende','Voldoende','Uitstekend'])assert.ok(pupil.includes(`<span>${label}</span>`));
+ assert.ok(teacher.includes('<span>1</span><span>5,5</span><span>10</span>'));
+});
