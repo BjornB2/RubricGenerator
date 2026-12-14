@@ -968,7 +968,7 @@ function closePreview() {
 
 function openHelp() {
   helpReturnView = $('#classOverviewScreen').classList.contains('active') ? 'overview' : $('#fillScreen').classList.contains('active') ? 'fill' : 'editor';
-  $('#closeHelpButton').textContent = helpReturnView === 'overview' ? '← Terug naar resultaten' : helpReturnView === 'fill' ? '← Terug naar invullen' : '← Terug naar editor';
+  $('#closeHelpButton').textContent = '← Terug naar de rubric';
   closeMobileMenu(); document.body.classList.add('mobile-actions-hidden');
   $('#fillScreen').classList.remove('active'); $('#fillScreen').setAttribute('aria-hidden','true');
   $('#classOverviewScreen').classList.remove('active'); $('#classOverviewScreen').setAttribute('aria-hidden','true');
