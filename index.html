@@ -22,7 +22,7 @@
   <meta name="twitter:description" content="Ontwerp duidelijke rubrics, beoordeel leerlingen online en download printklare PDF’s, volledig in je eigen browser.">
   <meta name="twitter:image" content="https://onlinerubric.nl/og.png">
   <title>OnlineRubric</title>
-  <link rel="stylesheet" href="styles.css?v=nt4-58">
+  <link rel="stylesheet" href="styles.css?v=nt4-59">
   <link rel="stylesheet" href="navigation.css?v=3">
   <link rel="stylesheet" href="enhancements.css?v=3">
   <link rel="stylesheet" href="single-point.css?v=5">
@@ -135,7 +135,8 @@
           <p id="gradingExampleHelp" class="grading-explanation" aria-live="polite"></p>
           <p id="gradingSummary" class="grading-explanation"></p>
           <p id="gradingLockedNotice" class="grading-explanation" hidden>Er zijn al beoordelingen ingevuld. Het aantal niveaus en de afronding staan vast. De N-term en weegfactoren kun je wijzigen; cijfers worden dan opnieuw berekend. Eerder verstuurde deellinks blijven ongewijzigd. Deel gewijzigde beoordelingen opnieuw.</p>
-          <div class="grading-trial"><label for="gradingTrial">Probeer een puntenscore: <output id="gradingTrialPoints"></output></label><input id="gradingTrial" type="range" min="0" max="20" value="10"><p>Eindcijfer: <output id="gradingTrialGrade"></output></p></div>
+          <div id="gradingTrialPanel" class="grading-trial"><label for="gradingTrial">Probeer een puntenscore: <output id="gradingTrialPoints"></output></label><input id="gradingTrial" type="range" min="0" max="20" value="10"><p>Eindcijfer: <output id="gradingTrialGrade"></output></p></div>
+          <div id="gradingTrialEmpty" class="grading-trial-empty" role="status" hidden><strong>Probeer straks de cijferberekening uit</strong><p>Vul eerst een criterium in. Daarna kun je hier met de puntenscore schuiven en het bijbehorende cijfer bekijken.</p></div>
         </div>
           </div>
         </details>
@@ -590,7 +591,7 @@
   <script src="vendor/jspdf.plugin.autotable.min.js"></script>
   <script src="vendor/jszip.min.js"></script>
   <script src="single-point-pdf.js?v=6"></script>
-  <script src="app.js?v=sp7-65"></script>
+  <script src="app.js?v=sp7-66"></script>
   <script src="navigation.js?v=4"></script>
   <script src="enhancements.js?v=sp1-5"></script>
 </body>

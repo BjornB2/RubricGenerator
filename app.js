@@ -440,7 +440,9 @@ function renderGradingTrial() {
   slider.max = max || 1; slider.disabled = !max;
   slider.value = score;
   $('#gradingTrialPoints').textContent = `${score} van ${max} punten`;
-  $('#gradingTrialGrade').textContent = max ? gradeFor(score,max).toFixed(1).replace('.',',') : 'Voeg eerst een criterium toe';
+  $('#gradingTrialGrade').textContent = max ? gradeFor(score,max).toFixed(1).replace('.',',') : '';
+  $('#gradingTrialPanel').hidden = !max;
+  $('#gradingTrialEmpty').hidden = Boolean(max);
 }
 function renderGradingSettings() {
   const sp = isSinglePoint();
