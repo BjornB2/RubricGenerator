@@ -39,13 +39,13 @@ function buildSinglePointPdf(valid, currentAssessment = null) {
     const barY=y+5, barH=2.2, standardX=x+width*anchor;
     // The expectation in the central box connects directly to the reference grade.
     pdf.setDrawColor(...navy);pdf.setLineWidth(.3);
-    pdf.line(cell.x+cell.width/2,cell.y,standardX,barY-1);
+    pdf.line(cell.x+cell.width/2,cell.y,standardX,barY);
     pdf.setFillColor(210,218,221);pdf.roundedRect(x,barY,width,barH,barH/2,barH/2,'F');
     if (validGrade(grade)) {
       const filledWidth=width*(grade-minimum)/(10-minimum);
       if(filledWidth>0) {pdf.setFillColor(...orange);pdf.rect(x,barY,filledWidth,barH,'F');}
     }
-    pdf.setDrawColor(...navy);pdf.setLineWidth(.3);pdf.line(standardX,barY-1,standardX,barY+barH+1);
+
     pdf.setFont('helvetica','normal');pdf.setFontSize(7);pdf.setTextColor(...muted);
     pdf.text('Onvoldoende',x,barY+6);pdf.text('Voldoende',standardX,barY+6,{align:'center'});pdf.text('Uitstekend',x+width,barY+6,{align:'right'});
     if (validGrade(grade)) {
@@ -63,7 +63,7 @@ function buildSinglePointPdf(valid, currentAssessment = null) {
   let nextY=tableTop;
   valid.forEach(item=>{
     const feedback=feedbackFor(item);
-    const texts=[`${feedback.leftTitle}\n\n${feedback.left}`,`Verwachting (5,5)\n\n${String(item.description || '')}`,`Sterke punten\n\n${feedback.right}`];
+    const texts=[`${feedback.leftTitle}\n\n${feedback.left}`,`Dit laat je zien voor een voldoende\n\n${String(item.description || '')}`,`Sterke punten\n\n${feedback.right}`];
     pdf.setFont('helvetica','normal');pdf.setFontSize(8);
     const estimatedHeight=Math.max(32,...texts.map((text,index)=>pdf.splitTextToSize(text,columnWidths[index]-6).length*8*.352778*1.15+6));
     const criterionTitle=item.title.trim() || 'Naamloos criterium';

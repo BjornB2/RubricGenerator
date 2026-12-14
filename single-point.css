@@ -40,3 +40,6 @@ html[data-rubric-type="single-point"] .live-result{grid-template-columns:1fr;tex
 @media(max-width:450px){.sp-improvements,.sp-strengths{grid-column:1/-1}.sp-strengths{grid-row:4}}
 .sp-center-criterion .sp-reference-text{align-items:flex-start}
 .sp-center-criterion .sp-reference-text{text-align:left;justify-content:flex-start}
+
+/* A single quiet connector ends at the track, without a second dashed tick. */
+.sp-assessment-card:not(.sp-legacy-scale) .sp-anchor-mark{display:none}

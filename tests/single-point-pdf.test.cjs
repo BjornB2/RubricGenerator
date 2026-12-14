@@ -20,7 +20,7 @@ const criteria=[{id:'one',title:'Onderzoek',description:'Onderbouwt keuzes met o
 test('blank single-point PDF includes expectations, weight, 5.5 markers and blank feedback',()=>{
   const pdf=build(criteria),output=pdf.output();
   assert.ok(output.startsWith('%PDF-'));assert.equal(pdf.lastAutoTable.columns.length,3);
-  assert.ok(output.includes(String.raw`(Verwachting \(5,5\)) Tj`));assert.ok(output.includes('(Weegfactor 2×) Tj'));for(const label of ['Onvoldoende','Voldoende','Uitstekend'])assert.ok(output.includes(`(${label}) Tj`));assert.ok(output.includes('(Beoordeling) Tj'));
+  assert.ok(output.includes('(Dit laat je zien voor een voldoende) Tj'));assert.ok(output.includes('(Weegfactor 2×) Tj'));for(const label of ['Onvoldoende','Voldoende','Uitstekend'])assert.ok(output.includes(`(${label}) Tj`));assert.ok(output.includes('(Beoordeling) Tj'));
   assert.ok(!output.includes('BEHAALDE PUNTEN'));assert.ok(!output.includes('Totaalscore'));assert.ok(!output.includes('N-term'));
 });
 test('completed PDF displays weighted direct grade, individual decimal grades and feedback',()=>{
