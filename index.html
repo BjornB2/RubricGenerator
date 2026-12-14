@@ -22,7 +22,7 @@
   <meta name="twitter:description" content="Ontwerp duidelijke rubrics, beoordeel leerlingen online en download printklare PDF’s, volledig in je eigen browser.">
   <meta name="twitter:image" content="https://onlinerubric.nl/og.png">
   <title>OnlineRubric</title>
-  <link rel="stylesheet" href="styles.css?v=nt2-58">
+  <link rel="stylesheet" href="styles.css?v=nt3-58">
   <link rel="stylesheet" href="navigation.css?v=3">
   <link rel="stylesheet" href="enhancements.css?v=3">
 </head>
@@ -115,15 +115,19 @@
         <label class="field">Aantal niveaus
           <select id="levelCount"><option selected>3</option><option>4</option><option>5</option></select>
         </label>
-        <label class="field">Cijfers afronden
-          <select id="gradeRounding"><option value="decimal">Eén decimaal (bijv. 7,3)</option><option value="half">Halve cijfers (bijv. 7,5)</option></select>
-        </label>
+
         <p id="levelCountHelp" class="grading-explanation field-wide"></p>
         <div id="legacyFormatNotice" class="field-wide" hidden>
           <button id="openConvertRubric" type="button" class="button button-ghost">Oudere rubric omzetten…</button>
         </div>
         <p id="conversionSaveNotice" class="dialog-warning field-wide" role="status" hidden>Rubric omgezet. Sla het bestand opnieuw op om de wijzigingen te bewaren.</p>
         <div id="levelNamesFields" class="level-names-fields field-wide" hidden></div>
+        <details id="advancedSettings" class="advanced-settings field-wide">
+          <summary class="button button-ghost">Geavanceerd</summary>
+          <div class="advanced-settings-content">
+        <label class="field">Cijfers afronden
+          <select id="gradeRounding"><option value="decimal">Eén decimaal (bijv. 7,3)</option><option value="half">Halve cijfers (bijv. 7,5)</option></select>
+        </label>
         <div class="grading-settings field-wide">
           <div id="ntermField" class="nterm-field"><div class="nterm-label"><label for="gradingNterm">N-term</label><button id="ntermHelpButton" type="button" class="nterm-help" aria-label="Uitleg over de N-term" aria-haspopup="dialog" aria-controls="ntermHelpDialog">?</button></div><input id="gradingNterm" type="number" min="0" max="2" step="0.1" value="1.0" aria-describedby="ntermExplanation gradingExampleHelp"></div>
           <p id="ntermExplanation" class="grading-explanation">Standaard 1,0 · Gebruikelijk 0,0–2,0<br>Moeilijkere opdracht? Een hogere N-term geeft een hoger cijfer bij hetzelfde aantal punten.</p>
@@ -133,6 +137,8 @@
           <div class="grading-trial"><label for="gradingTrial">Probeer een puntenscore: <output id="gradingTrialPoints"></output></label><input id="gradingTrial" type="range" min="0" max="20" value="10"><p>Eindcijfer: <output id="gradingTrialGrade"></output></p></div>
           <button id="copyWithoutAssessments" type="button" class="button button-ghost" hidden>Kopie maken zonder beoordelingen</button>
         </div>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -175,7 +181,7 @@
       <section class="help-grid">
         <article><h2>Puntniveaus en weegfactoren</h2><p>Drie niveaus leveren standaard 0, 1 of 2 punten op; bij vier niveaus zijn dat 0 tot en met 3 punten en bij vijf 0 tot en met 4. De beschrijving in elk vak maakt het kwaliteitsverschil duidelijk. Een criterium dat 2× meetelt, levert bij drie niveaus 0, 2 of 4 punten op.</p></article>
         <article><h2>Hoe ontstaat het cijfer?</h2><p>Nieuwe rubrics gebruiken standaard N-term 1,0. Dat is een lineaire schaal van 1 tot 10: 0% van de punten geeft een 1,0, 50% geeft een 5,5 en 100% geeft een 10. Cijfers worden standaard op één decimaal afgerond. Je kunt ook kiezen voor halve cijfers.</p></article>
-        <article><h2>Normering aanpassen</h2><p>Bij <strong>Rubricinstellingen</strong> staat de N-term direct in beeld. Standaard is deze 1,0. Een hogere N-term geeft bij hetzelfde aantal punten een hoger cijfer; een lagere N-term een lager cijfer. Het vraagteken legt de berekening uit en met de puntenslider probeer je het effect uit. Je kunt de N-term ook na het beoordelen wijzigen. Cijfers worden opnieuw berekend; deel gewijzigde beoordelingen opnieuw. Het aantal niveaus en de afronding staan na de eerste beoordeling vast.</p></article>
+        <article><h2>Normering aanpassen</h2><p>Onder <strong>Rubricinstellingen → Geavanceerd</strong> vind je de N-term en afronding. Standaard is deze 1,0. Een hogere N-term geeft bij hetzelfde aantal punten een hoger cijfer; een lagere N-term een lager cijfer. Het vraagteken legt de berekening uit en met de puntenslider probeer je het effect uit. Je kunt de N-term ook na het beoordelen wijzigen. Cijfers worden opnieuw berekend; deel gewijzigde beoordelingen opnieuw. Het aantal niveaus en de afronding staan na de eerste beoordeling vast.</p></article>
         <article><h2>Een weegfactor achteraf wijzigen</h2><p>Een weegfactor mag ook na het beoordelen worden aangepast. Je krijgt eerst een bevestiging: de bestaande cijfers worden opnieuw berekend. Eerder verstuurde deellinks veranderen niet. Kopieer en deel aangepaste beoordelingen daarom opnieuw.</p></article>
         <article><h2>Leerlingen en groepen importeren</h2><p>Gebruik op <strong>Rubric invullen</strong> de knop <strong>Leerlingen importeren</strong> of <strong>Groepen importeren</strong>. Je kunt een Magister-CSV, een opgeslagen lijst of de lijst uit een compleet klasbestand openen. Bij een Magister-leerlinglijst kies je voornamen of volledige namen. De lijst vervangt je huidige leerlingen of groepen én hun beoordelingen; je rubric blijft behouden.</p></article>
         <article><h2>Bestanden openen</h2><p><strong>Bestand openen</strong> in het menu blijft geschikt voor rubrics, lijsten, klasbestanden en Magister-CSV’s. Bij een klasbestand kies je welke onderdelen je wilt openen. <strong>Alleen rubric openen</strong> neemt het ontwerp en de cijferinstellingen over, zonder leerlingen, beoordelingen of hun vergrendeling.</p></article>
