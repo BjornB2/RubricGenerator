@@ -5,6 +5,7 @@ output/
 # Lokale exports en gevoelige configuratie
 *.rubric
 !examples/ai-voorbeeld.rubric
+!examples/ai-single-point-voorbeeld.rubric
 *.rubric.json
 *.pdf
 *.zip

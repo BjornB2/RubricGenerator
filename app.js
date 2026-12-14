@@ -9,7 +9,7 @@ const CONVERSION_SAVE_KEY = 'rubricbouwer.conversionNeedsFileSave.v1';
 const pointName = points => `${points} ${points === 1 ? 'punt' : 'punten'}`;
 const pointNames = count => Array.from({length:count}, (_,i) => pointName(i));
 
-const blankCriterion = (count = 3) => ({ id: crypto.randomUUID(), title: '', levels: Array(count).fill(''), weight: 1 });
+const blankCriterion = (count = 3) => ({ id: crypto.randomUUID(), title: '', levels: Array(count).fill(''), weight: 1, ...(count === 0 ? {description:''} : {}) });
 const defaultState = () => ({
   version: 5,
   rubricType: 'levels',
@@ -141,7 +141,7 @@ function loadTheme() {
 }
 
 function blankAssessment(teacher = '') {
-  return {id:crypto.randomUUID(),rubricTitle:state?.title || '',student:'',teacher,comment:'',choices:{}};
+  return {id:crypto.randomUUID(),rubricTitle:state?.title || '',student:'',teacher,comment:'',choices:{},feedback:{}};
 }
 
 function loadAssessmentBook() {
@@ -195,9 +195,9 @@ function restoreAssessmentExport(payload) {
     usedIds.add(id);
     const choices = {};
     if (item?.choices && typeof item.choices === 'object') Object.entries(item.choices).forEach(([criterionId,level]) => {
-      if (criterionIds.has(criterionId) && Number.isInteger(level) && level >= 0 && level < state.levelNames.length) choices[criterionId] = level;
+      if (criterionIds.has(criterionId) && validChoice(level)) choices[criterionId] = level;
     });
-    return {id,rubricTitle:state.title,student:String(item?.student ?? '').slice(0,60),teacher:String(item?.teacher ?? '').slice(0,80),comment:String(item?.comment ?? '').slice(0,160),choices};
+    return {id,rubricTitle:state.title,student:String(item?.student ?? '').slice(0,60),teacher:String(item?.teacher ?? '').slice(0,80),comment:String(item?.comment ?? '').slice(0,160),choices,feedback:sanitizeCriterionFeedback(item?.feedback)};
   });
   const teacherName = String(payload.teacherName ?? restored.find(item => item.teacher)?.teacher ?? '').slice(0,80);
   restored.forEach(item => { item.teacher = teacherName; });
@@ -385,7 +385,7 @@ function prepareImport(payload, returnView = 'editor') {
   }
   if (hasRubric) {
     const rubric = payload.rubric || payload;
-    $('#assessmentImportSummary').textContent += ` ${rubric.title || 'Naamloze rubric'}: ${rubric.criteria.length} criteria, ${rubric.levelNames.length} niveaus (${rubric.levelNames.join(' / ')}).`;
+    $('#assessmentImportSummary').textContent += ` ${rubric.title || 'Naamloze rubric'}: ${rubric.criteria.length} criteria, ${rubric.rubricType === 'single-point' ? 'single point rubric' : `${rubric.levelNames.length} niveaus (${rubric.levelNames.join(' / ')})` }.`;
     $('#importGradingSummary').textContent = gradingImportDescription(normalizeState(rubric));
   }
   $('#importGradingSummary').hidden = !hasRubric;
@@ -399,7 +399,7 @@ function prepareImport(payload, returnView = 'editor') {
 function validCriteria() {
   return state.gradingLocked && Array.isArray(state.gradingCriteria)
     ? state.criteria.filter(item=>state.gradingCriteria.includes(item.id))
-    : state.criteria.filter(item => item.title.trim() || item.levels.some(x => x.trim()));
+    : state.criteria.filter(item => item.title.trim() || (isSinglePoint() ? String(item.description || '').trim() : item.levels.some(x => x.trim())));
 }
 function lockGradingForAssessments(items) {
   if (!items.some(item=>Object.values(item?.choices || {}).some(validChoice))) return;
@@ -442,8 +442,20 @@ function renderGradingTrial() {
   $('#gradingTrialGrade').textContent = max ? gradeFor(score,max).toFixed(1).replace('.',',') : 'Voeg eerst een criterium toe';
 }
 function renderGradingSettings() {
+  const sp = isSinglePoint();
+  document.documentElement.dataset.rubricType = sp ? 'single-point' : 'levels';
+  $('#advancedSettings').hidden = sp;
+  if (sp) {
+    $('#levelCount').innerHTML='<option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="single-point">Single point rubric</option>';
+    $('#levelCount').value='single-point';$('#levelCount').disabled=gradingIsLocked();
+    $('#levelCountHelp').textContent='Single point rubric: beschrijf per criterium wat een 5,5 is. Bij het invullen geef je een cijfer van 0 tot 10; de weegfactor bepaalt hoeveel het meetelt.';
+    $('#levelNamesFields').hidden=true;$('#legacyFormatNotice').hidden=true;
+    $('#conversionSaveNotice').hidden=!conversionNeedsSave;$('#copyWithoutAssessments').hidden=!gradingIsLocked();
+    return;
+  }
+
   const count = state.levelNames.length, locked = gradingIsLocked(), legacy = state.version < 5;
-  $('#levelCount').innerHTML = `${count === 2 ? '<option value="2">2 (oudere rubric)</option>' : ''}<option>3</option><option>4</option><option>5</option>`;
+  $('#levelCount').innerHTML = `${count === 2 ? '<option value="2">2 (oudere rubric)</option>' : ''}<option>3</option><option>4</option><option>5</option><option value="single-point">Single point rubric</option>`;
   $('#levelCount').value = count; $('#levelCount').disabled = locked || legacy;
   const prefixes = {3:'Drie niveaus: een compacte schaal.',4:'Vier niveaus: meer onderscheid in kwaliteit.',5:'Vijf niveaus: fijnere verschillen in kwaliteit.'};
   $('#levelCountHelp').textContent = count === 2 ? 'Deze oudere rubric heeft twee niveaus. De oorspronkelijke beoordeling blijft behouden.' : `${prefixes[count]} Per criterium kies je ${levelIndices().map(i=>i).join(', ').replace(/, ([^,]*)$/, ' of $1')} punten.`;
@@ -469,6 +481,7 @@ function ntermGrade(ratio, n) {
   return n > 1 ? Math.min(main,1+18*ratio,5.5+4.5*ratio) : n < 1 ? Math.max(main,1+4.5*ratio,18*ratio-8) : main;
 }
 function gradingNormDescription(rubric) {
+  if (rubric.rubricType === 'single-point') return 'Single point rubric: gewogen gemiddelde van de cijfers per criterium (0–10), zonder N-term.';
   const g = rubric.grading;
   return g.mode === 'nterm' ? `N-term ${g.n.toFixed(1).replace('.',',')}: 0 punten geeft een 1; alle punten geeft een 10.` : g.mode === 'linear' ? 'Lineair: 50% van de punten geeft een 5,5.' : `Oorspronkelijke normering: ${String(g.sixAt).replace('.',',')}% van de punten geeft een 6,0.`;
 }
@@ -476,6 +489,7 @@ function gradingImportDescription(rubric) {
   return `${gradingNormDescription(rubric)} Afronding op ${rubric.rounding === 'half' ? 'halve cijfers' : 'één decimaal'}.`;
 }
 function showLegacyFormatDialog(force = false) {
+  if (isSinglePoint()) return;
   if ((state.version >= 5 && (!force || state.grading.mode === 'nterm')) || sharedLinkMode) return;
   const locked = gradingIsLocked(), unsupported = state.levelNames.length < 3;
   $('#legacyGradingSummary').textContent = `Dit bestand gebruikt: ${gradingImportDescription(state)}`;
@@ -486,6 +500,7 @@ function showLegacyFormatDialog(force = false) {
   $('#convertRubricDialog').showModal();
 }
 function convertRubric() {
+  if (isSinglePoint()) return;
   if ((state.version >= 5 && state.grading.mode === 'nterm') || state.levelNames.length < 3 || sharedLinkMode) return;
   state.version = 5; state.levelNames = pointNames(state.levelNames.length);
   state.grading = {mode:'nterm',n:1}; state.rounding='decimal';
@@ -499,6 +514,9 @@ function convertRubric() {
 function copyRubricWithoutAssessments() {
   if (!window.confirm('Maak een kopie zonder leerlingen en beoordelingen? Je huidige werk wordt vervangen. Sla eerst alles op als je het wilt bewaren.')) return;
   const original = JSON.parse(JSON.stringify(state)), terms = assessmentBook.subjectType;
+  if (isSinglePoint()) {
+    state={...original,title:`${original.title.slice(0,110)} (kopie)`,gradingLocked:false};delete state.gradingCriteria;resetAssessmentBook();setSubjectType(terms);setConversionNeedsSave(true);renderEditor();closeFill();scheduleSave();return;
+  }
   const count = Math.max(3, original.levelNames.length);
   state = {...original,version:5,title:`${original.title.slice(0,110)} (kopie)`,levelNames:pointNames(count),grading:{mode:'nterm',n:1},rounding:'decimal',gradingLocked:false,criteria:original.criteria.map(item=>({...item,levels:Array.from({length:count},(_,i)=>item.levels[i] || '')}))};
   delete state.gradingCriteria;
@@ -506,11 +524,18 @@ function copyRubricWithoutAssessments() {
   renderEditor(); closeFill(); scheduleSave();
 }
 function levelIndices() { return state.levelNames.map((_,index) => index); }
-function validChoice(value) { return Number.isInteger(value) && value >= 0 && value < state.levelNames.length; }
-function maxPoints(criteria = validCriteria()) { return criteria.reduce((sum, item) => sum + item.weight * (state.levelNames.length - 1), 0); }
+function isSinglePoint() { return state?.rubricType === 'single-point'; }
+function validChoice(value) { return isSinglePoint() ? Number.isFinite(value) && value >= 0 && value <= 10 && Math.abs(value*10-Math.round(value*10))<1e-8 : Number.isInteger(value) && value >= 0 && value < state.levelNames.length; }
+function sanitizeCriterionFeedback(feedback) {
+  const result={};if (!feedback || typeof feedback !== 'object' || Array.isArray(feedback)) return result;
+  for (const criterion of state.criteria) if (typeof feedback[criterion.id] === 'string') result[criterion.id]=feedback[criterion.id].slice(0,1000);
+  return result;
+}
+function maxPoints(criteria = validCriteria()) { return criteria.reduce((sum, item) => sum + item.weight * (isSinglePoint() ? 10 : state.levelNames.length - 1), 0); }
 function assessmentScore(criteria = validCriteria(), current = assessment) { return criteria.reduce((sum,item) => sum + (validChoice(current.choices?.[item.id]) ? current.choices[item.id] * item.weight : 0), 0); }
 function isAssessmentComplete(current, criteria = validCriteria()) { return Boolean(criteria.length && current && criteria.every(item => validChoice(current.choices?.[item.id]))); }
 function gradeFor(score, max) {
+  if (isSinglePoint()) return max ? Math.round(Math.max(0,Math.min(10,score/(max/10)))*10)/10 : 0;
   if (!max) return 1;
   const ratio = Math.max(0, Math.min(1, score / max));
   const grading = state.grading || {mode:'custom',sixAt:50};
@@ -522,7 +547,9 @@ function gradeFor(score, max) {
 function validateRubric(input) {
   const fail = message => { throw new Error(message); };
   if (!input || typeof input !== 'object' || Array.isArray(input) || !Array.isArray(input.criteria)) fail('Dit bestand bevat geen herkenbare rubric met criteria.');
-  if (Number(input.version) > 5) fail('Dit rubricbestand gebruikt een nieuwere versie. Open het met een bijgewerkte versie van OnlineRubric.');
+  if (Number(input.version) > 6) fail('Dit rubricbestand gebruikt een nieuwere versie. Open het met een bijgewerkte versie van OnlineRubric.');
+  if (input.rubricType === 'single-point') return validateSinglePointRubric(input);
+  if (Number(input.version) === 6) fail('Versie 6 is bedoeld voor single-point rubrics.');
   if (input.gradingLocked !== undefined && typeof input.gradingLocked !== 'boolean') fail('Ongeldige bescherming van de cijferberekening.');
   if (input.grading !== undefined && (!input.grading || !['nterm','linear','custom'].includes(input.grading.mode) || (input.grading.mode === 'nterm' && (!Number.isFinite(input.grading.n) || input.grading.n < 0 || input.grading.n > 2 || Math.abs(input.grading.n*10-Math.round(input.grading.n*10)) > 1e-8)) || (input.grading.mode === 'custom' && (!Number.isFinite(input.grading.sixAt) || input.grading.sixAt <= 0 || input.grading.sixAt >= 100)))) fail('Ongeldige normering. Gebruik een N-term van 0,0 tot 2,0 in stappen van 0,1.');
   if (Number(input.version) === 5 && (!input.grading || input.levelNames?.length < 3)) fail('Een nieuwe rubric heeft 3 tot 5 puntniveaus en een normering nodig.');
@@ -543,8 +570,28 @@ function validateRubric(input) {
   return input;
 }
 
+function validateSinglePointRubric(input) {
+  const fail=message=>{throw new Error(message);};
+  if (input.version !== 6 || input.rounding !== 'decimal' || input.grading?.mode !== 'direct' || Object.keys(input.grading).length !== 1) fail('Een single-point rubric gebruikt versie 6 en directe cijfers zonder N-term.');
+  if (typeof input.title !== 'string' || input.title.length>120 || !Array.isArray(input.levelNames) || input.levelNames.length) fail('Ongeldige titel of niveaus voor een single-point rubric.');
+  if (!input.criteria.length) fail('Voeg minimaal één criterium toe.');
+  if (input.gradingLocked !== undefined && typeof input.gradingLocked !== 'boolean') fail('Ongeldige bescherming van de cijferberekening.');
+  const ids=new Set();for(const [i,c] of input.criteria.entries()) {
+    if (!c || c.id==='__proto__' || typeof c.id!=='string' || !/^[A-Za-z0-9_-]{1,100}$/.test(c.id) || ids.has(c.id)) fail(`Criterium ${i+1}: gebruik een unieke geldige id.`);ids.add(c.id);
+    if (typeof c.title!=='string' || c.title.length>100 || typeof c.description!=='string' || c.description.length>1000) fail(`Criterium ${i+1}: geef een korte titel en een beschrijving van maximaal 1000 tekens.`);
+    if (!Number.isInteger(c.weight) || c.weight<1 || c.weight>3 || (c.levels!==undefined && (!Array.isArray(c.levels)||c.levels.length))) fail(`Criterium ${i+1}: kies een weegfactor 1, 2 of 3; gebruik geen puntniveaus.`);
+  }
+  if (input.gradingCriteria !== undefined && (!Array.isArray(input.gradingCriteria) || new Set(input.gradingCriteria).size!==input.gradingCriteria.length || input.gradingCriteria.some(id=>!ids.has(id)))) fail('Ongeldige vastgezette criteria.');
+  return input;
+}
 function normalizeState(input) {
   if (!input || typeof input !== 'object') return defaultState();
+  if (input.rubricType === 'single-point') {
+    validateRubric(input);
+    const criteria=input.criteria.map(c=>({id:c.id,title:c.title,description:c.description,weight:c.weight,levels:[]}));
+    const gradingCriteria=input.gradingLocked===true?(Array.isArray(input.gradingCriteria)?[...input.gradingCriteria]:criteria.filter(c=>c.title.trim()||c.description.trim()).map(c=>c.id)):null;
+    return {version:6,rubricType:'single-point',rounding:'decimal',grading:{mode:'direct'},title:input.title,levelNames:[],criteria,gradingLocked:input.gradingLocked===true,...(gradingCriteria?{gradingCriteria}:{})};
+  }
   if (Number(input.version) > 5) throw new Error('Nieuwere rubricversie');
   const inputVersion = Number(input.version) || 1;
   const names = Array.isArray(input.levelNames) && input.levelNames.length >= 2 && input.levelNames.length <= 5 ? [...input.levelNames] : ['Onvoldoende','Voldoende','Goed'];
@@ -577,13 +624,13 @@ function criterionTemplate(item, index) {
         <button class="icon-button delete" type="button" title="Verwijderen" aria-label="Criterium verwijderen" ${gradingIsLocked()?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button>
       </div>
     </div>
-    <div class="criterion-body">
+    <div class="criterion-body ${isSinglePoint()?'sp-design-body':''}">
+      ${isSinglePoint()?`<label class="level-field sp-description-field">Dit laat je zien voor een 5,5<textarea data-field="description" maxlength="1000" placeholder="Beschrijf het verwachte gedrag of resultaat voor een 5,5" ${inactive?'disabled':''}>${escapeHtml(item.description||'')}</textarea></label>`:''}
       ${item.levels.map((level, i) => `<label class="level-field">${escapeHtml(levelTitle(i,item.weight))}<textarea data-level="${i}" maxlength="400" placeholder="Beschrijf zichtbaar gedrag of resultaat" ${inactive?'disabled':''}>${escapeHtml(level)}</textarea></label>`).join('')}
-      <div class="weight-box">
+      <div class="weight-box ${isSinglePoint()?'sp-weight-box':''}">
         <div class="weight-head"><span>Weegfactor</span><span class="weight-badge">${item.weight}×</span></div>
         <input type="range" min="1" max="3" step="1" value="${item.weight}" data-field="weight" aria-label="Weegfactor criterium ${index + 1}" ${inactive?'disabled':''}>
-        <div class="weight-labels"><span>1×</span><span>2×</span><span>3×</span></div>
-        <div class="points-preview">Punten: <strong>${levelIndices().map(i => i*item.weight).join(' · ')}</strong></div>
+        ${isSinglePoint()?'':`<div class="weight-labels"><span>1×</span><span>2×</span><span>3×</span></div><div class="points-preview">Punten: <strong>${levelIndices().map(i => i*item.weight).join(' · ')}</strong></div>`}
         ${inactive?'<p class="grading-explanation">Dit criterium was leeg toen het beoordelen begon en telt niet mee.</p>':''}
       </div>
     </div>
@@ -607,6 +654,7 @@ function renderEditor() {
 function updateSummary() {
   const criteria = gradingIsLocked() ? validCriteria() : state.criteria;
   $('#criterionCount').textContent = criteria.length;
+  $('#criteriaDescription').textContent=isSinglePoint()?'Beschrijf per criterium het niveau voor een 5,5 en bepaal de weegfactor.':'De score loopt van 0 tot het hoogste niveau, vermenigvuldigd met het gewicht.';
   $('#maxScore').textContent = maxPoints(criteria);
   renderGradingSettings();
 }
@@ -732,6 +780,7 @@ list.addEventListener('input', async event => {
   const card = event.target.closest('.criterion-card');
   if (!card) return;
   const item = state.criteria.find(x => x.id === card.dataset.id);
+  if (event.target.dataset.field === 'description') item.description=event.target.value.slice(0,1000);
   if (event.target.dataset.field === 'title') item.title = event.target.value;
   if (event.target.dataset.level !== undefined) item.levels[Number(event.target.dataset.level)] = event.target.value;
   if ((event.target.dataset.field === 'title' && event.target.value.length >= 80) ||
@@ -743,7 +792,7 @@ list.addEventListener('input', async event => {
     if (!await changeCriterionWeight(item,Number(event.target.value))) {event.target.value=item.weight;return;}
     card.querySelector('.weight-badge').textContent = `${item.weight}×`;
     card.querySelectorAll('.level-field').forEach((label,i)=>{ label.firstChild.textContent=levelTitle(i,item.weight); });
-    card.querySelector('.points-preview strong').textContent = `${levelIndices().map(i => i*item.weight).join(' · ')}`;
+    if (!isSinglePoint()) card.querySelector('.points-preview strong').textContent = `${levelIndices().map(i => i*item.weight).join(' · ')}`;
   }
   scheduleSave();
 });
@@ -756,7 +805,7 @@ list.addEventListener('change', async event => {
   if (!await changeCriterionWeight(item,Number(event.target.value))) {event.target.value=item.weight;return;}
   card.querySelector('.weight-badge').textContent = `${item.weight}×`;
   card.querySelectorAll('.level-field').forEach((label,i)=>{label.firstChild.textContent=levelTitle(i,item.weight);});
-  card.querySelector('.points-preview strong').textContent=levelIndices().map(i=>i*item.weight).join(' · ');
+  if (!isSinglePoint()) card.querySelector('.points-preview strong').textContent=levelIndices().map(i=>i*item.weight).join(' · ');
   scheduleSave();
 });
 
@@ -806,17 +855,28 @@ $('#openConvertRubric').addEventListener('click',()=>showLegacyFormatDialog(true
 $('#cancelConvertRubric').addEventListener('click',()=>$('#convertRubricDialog').close());
 $('#confirmConvertRubric').addEventListener('click',()=>convertRubric());
 $('#copyWithoutAssessments').addEventListener('click',copyRubricWithoutAssessments);
-$('#levelCount').addEventListener('change',event => {
-  const count = Number(event.target.value), old = state.levelNames.length;
+$('#levelCount').addEventListener('change',async event => {
+  const requested=event.target.value, old=isSinglePoint()?'single-point':state.levelNames.length;
+  if(requested===String(old))return;
   if (preventLockedGrading() || state.version<5) {event.target.value=old;return;}
-  if (!Number.isInteger(count) || count < 3 || count > 5) { event.target.value=old; return; }
-  const hasScores = assessmentBook.assessments.some(item => Object.keys(item.choices || {}).length);
-  const lostText = count < old && state.criteria.some(item => item.levels.slice(count).some(x => x.trim()));
-  if ((hasScores || lostText) && !window.confirm('Het wijzigen van niveaus kan bestaande cijfers veranderen. Verwijderde niveauteksten en keuzes vervallen. Wil je doorgaan?')) { event.target.value = old; return; }
-  state.levelNames = pointNames(count);
-  state.criteria.forEach(item => { item.levels = Array.from({length:count},(_,i) => item.levels[i] || ''); });
-  assessmentBook.assessments.forEach(item => { Object.keys(item.choices || {}).forEach(id => { if (!validChoice(item.choices[id])) delete item.choices[id]; }); });
-  renderEditor(); saveAssessmentBook(); scheduleSave();
+  if (requested === 'single-point' || isSinglePoint()) {
+    const single=requested==='single-point',count=Number(requested);
+    if (!single && ![3,4,5].includes(count)) {event.target.value=old;return;}
+    if (!single && state.criteria.some(c=>(c.description||'').length>400)) {showToast('Verkort de beschrijvingen eerst tot maximaal 400 tekens om naar puntniveaus over te stappen.',7000);event.target.value=old;return;}
+    const previousState=state;
+    if ((single !== isSinglePoint()) && state.criteria.some(c=>c.title.trim()||c.description?.trim()||c.levels.some(t=>t.trim())) && !await confirmRubricTypeChange()) {event.target.value=old;return;}
+    if(state!==previousState)return;
+
+    state.criteria=state.criteria.map(c=>single?{id:c.id,title:c.title,description:c.levels[Math.floor(c.levels.length/2)]||'',weight:c.weight,levels:[]}:{id:c.id,title:c.title,levels:Array.from({length:count},(_,i)=>i===Math.floor(count/2)?c.description||'':''),weight:c.weight});
+    state.rubricType=single?'single-point':'levels';state.version=single?6:5;state.levelNames=single?[]:pointNames(count);state.grading=single?{mode:'direct'}:{mode:'nterm',n:1};state.rounding='decimal';
+    renderEditor();scheduleSave();return;
+  }
+  const count=Number(requested);
+  if (!Number.isInteger(count)||count<3||count>5){event.target.value=old;return;}
+  const lostText=count<old&&state.criteria.some(item=>item.levels.slice(count).some(x=>x.trim()));
+  if (lostText&&!window.confirm('Verwijderde niveauteksten vervallen. Wil je doorgaan?')){event.target.value=old;return;}
+  state.levelNames=pointNames(count);state.criteria.forEach(item=>{item.levels=Array.from({length:count},(_,i)=>item.levels[i]||'');});
+  renderEditor();saveAssessmentBook();scheduleSave();
 });
 
 document.querySelectorAll('input[name="subjectType"]').forEach(input => {
@@ -842,6 +902,10 @@ function openPreview(currentAssessment = null) {
     ${item.levels.map(text => `<td>${escapeHtml(text.trim() || '-')}</td>`).join('')}
     <td class="score-options">${levelIndices().map(level => `<span class="${currentAssessment?.choices?.[item.id] === level ? 'selected' : ''}">${level * item.weight}</span>`).join('')}</td>
   </tr>`).join('');
+  if (isSinglePoint()) {
+    $('.rubric-table thead tr').innerHTML='<th>Criterium</th><th>Dit laat je zien voor een 5,5</th><th>Feedback</th><th>Cijfer</th>';
+    $('#previewRows').innerHTML=valid.map(item=>`<tr><td>${escapeHtml(item.title)}<br>Weegfactor ${item.weight}×</td><td>${escapeHtml(item.description)}</td><td>${escapeHtml(currentAssessment?.feedback?.[item.id]||'')}</td><td>${validChoice(currentAssessment?.choices?.[item.id])?currentAssessment.choices[item.id].toFixed(1).replace('.',','):''}</td></tr>`).join('');
+  }
   const max = maxPoints(valid), total = currentAssessment ? assessmentScore(valid,currentAssessment) : '';
   $('#footerMax').textContent = max;
   $('#previewStudent').textContent = currentAssessment?.student || '';
@@ -973,7 +1037,7 @@ function studentListExportData() {
 }
 
 function assessmentHasContent(item) {
-  return Boolean(item?.student?.trim() || item?.comment?.trim() || Object.keys(item?.choices || {}).length);
+  return Boolean(item?.student?.trim() || item?.comment?.trim() || Object.keys(item?.choices || {}).length || Object.values(item?.feedback||{}).some(text=>typeof text==='string'&&text.trim()));
 }
 
 async function downloadStudentList() {
@@ -1007,6 +1071,7 @@ function closeRubricExportDialog() {
 }
 
 function buildPdf(valid, max, currentAssessment = null) {
+  if (isSinglePoint()) return buildSinglePointPdf(valid,currentAssessment);
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   const navy = [18, 61, 85], orange = [235, 113, 70];
@@ -1159,6 +1224,50 @@ function sortAssessmentsByStudentName() {
   });
 }
 
+let pendingRubricTypeChange=null;
+function confirmRubricTypeChange() {
+  return new Promise(resolve=>{pendingRubricTypeChange=resolve;$('#rubricTypeChangeDialog').showModal();});
+}
+function finishRubricTypeChange(approved) {
+  const resolve=pendingRubricTypeChange;pendingRubricTypeChange=null;$('#rubricTypeChangeDialog').close();resolve?.(approved);
+}
+function singlePointWeightBadge(item) {
+  return `<div class="weight-box sp-weight-box sp-weight-fixed"><div class="weight-head"><span>Weegfactor</span><span class="weight-badge">${item.weight}×</span></div></div>`;
+}
+function singlePointAssessmentCard(item,current,readOnly=false) {
+  const value=current.choices?.[item.id],graded=validChoice(value),feedback=String(current.feedback?.[item.id]||'').slice(0,1000);
+  const id=`sp-${readOnly?'shared':'fill'}-${item.id}`,shown=graded?value.toFixed(1).replace('.',','):'Nog niet beoordeeld';
+  return `<article class="sp-assessment-card" data-sp-id="${escapeHtml(item.id)}"><header class="sp-card-heading"><h3>${escapeHtml(item.title||'Naamloos criterium')}</h3>${singlePointWeightBadge(item)}</header><div class="sp-card-content"><div class="sp-assessment-fields"><div><div class="sp-field-label">Dit laat je zien voor een 5,5</div><div class="sp-reference-text">${escapeHtml(item.description||'-')}</div></div><div><label class="sp-field-label" for="${escapeHtml(id)}-feedback">Feedback${readOnly?'':' <small>(optioneel)</small>'}</label>${readOnly?`<div class="sp-feedback-text">${escapeHtml(feedback||'Geen feedback toegevoegd.')}</div>`:`<textarea id="${escapeHtml(id)}-feedback" data-sp-feedback maxlength="1000" placeholder="Wat gaat goed en wat kan beter?">${escapeHtml(feedback)}</textarea>`}</div></div><div class="sp-score-area"><div class="sp-score-heading"><label for="${escapeHtml(id)}-score">Beoordeling</label><output class="sp-score-value" aria-live="polite">${shown}</output></div>${readOnly?`<div class="sp-fixed-range" role="img" aria-label="${graded?`Cijfer ${shown} op een schaal van 0 tot 10`:'Nog niet beoordeeld'}"><span class="sp-anchor-mark" aria-hidden="true"></span><div class="sp-fixed-track">${graded?`<span class="sp-fixed-fill"></span>`:''}</div>${graded?`<span class="sp-fixed-thumb"></span>`:''}</div>`:`<div class="sp-range-wrap"><span class="sp-anchor-mark" aria-hidden="true"></span><input id="${escapeHtml(id)}-score" type="range" data-sp-score min="0" max="10" step="0.1" value="${graded?value:5.5}" aria-label="Cijfer voor ${escapeHtml(item.title||'dit criterium')}" aria-valuetext="${shown}"></div>`}<div class="sp-score-scale" aria-hidden="true"><span>0</span><span>5,5</span><span>10</span></div>${readOnly?'':`<div class="sp-score-actions"><button type="button" class="button button-ghost" data-sp-baseline ${graded?'hidden':''}>5,5 toekennen</button><button type="button" class="button button-ghost" data-sp-clear ${graded?'':'hidden'}>Beoordeling wissen</button></div>`}</div></div></article>`;
+}
+function applySinglePointSliderPositions(container,current) {
+  container.querySelectorAll('[data-sp-id]').forEach(card=>{const value=current.choices?.[card.dataset.spId];if(!validChoice(value))return;const fill=card.querySelector('.sp-fixed-fill'),thumb=card.querySelector('.sp-fixed-thumb');if(fill)fill.style.width=`${value*10}%`;if(thumb)thumb.style.left=`${value*10}%`;});
+}
+function updateSinglePointLiveResult() {
+  const valid=validCriteria(),answered=valid.filter(c=>validChoice(assessment.choices?.[c.id])).length;
+  $('#fillGrade').textContent=valid.length&&answered===valid.length?gradeFor(assessmentScore(valid),maxPoints(valid)).toFixed(1).replace('.',','):'-';
+  const progress=$('#assessmentProgress');if(progress)progress.textContent=`${answered} van ${valid.length} ${valid.length===1?'criterium':'criteria'} beoordeeld`;
+  const select=$('#studentSelect');
+  const selected=select.selectedOptions?.[0];if(selected){const index=assessmentBook.assessments.findIndex(a=>a.id===assessment.id);selected.textContent=`${valid.length&&answered===valid.length?'✓':'○'} ${index+1}. ${assessment.student||'Naam nog invullen'}`;}
+}
+function setSinglePointChoice(id,value) {
+  if (!isSinglePoint() || sharedLinkMode || !validCriteria().some(c=>c.id===id) || (value!==undefined&&!validChoice(value))) return false;
+  assessment.choices ||= {};
+  if (value===undefined)delete assessment.choices[id];else assessment.choices[id]=value;
+  saveAssessmentBook();updateSinglePointLiveResult();return true;
+}
+function refreshSinglePointCard(card) {
+  const value=assessment.choices?.[card.dataset.spId],graded=validChoice(value),text=graded?value.toFixed(1).replace('.',','):'Nog niet beoordeeld';
+  card.querySelector('.sp-score-value').textContent=text;
+  card.querySelector('[data-sp-score]').setAttribute('aria-valuetext',text);
+  card.querySelector('[data-sp-baseline]').hidden=graded;card.querySelector('[data-sp-clear]').hidden=!graded;
+}
+function singlePointAnalysisMarkup(valid,named) {
+  return valid.map(c=>{
+    const grades=named.map(a=>a.choices?.[c.id]).filter(validChoice),mean=grades.length?grades.reduce((s,n)=>s+n,0)/grades.length:null;
+    return `<div class="sp-analysis-row"><strong>${escapeHtml(c.title||'Naamloos criterium')}</strong><span>${mean===null?'Nog niet beoordeeld':`${mean.toFixed(1).replace('.',',')} gemiddeld · ${grades.length} beoordeeld`}</span></div>`;
+  }).join('') || '<p class="overview-empty">Deze rubric bevat nog geen criteria.</p>';
+}
+
 function renderFill() {
   const valid = validCriteria();
   updateSubjectTerminology();
@@ -1178,10 +1287,10 @@ function renderFill() {
   $('#studentEditMode').hidden = !studentRenameMode;
   $('#assessmentComment').value = assessment.comment || '';
   $('#assessmentCommentCount').textContent = `${(assessment.comment || '').length}/160`;
-  $('#fillCriteria').innerHTML = valid.map(item => `<article class="fill-row" data-id="${escapeHtml(item.id)}"><div class="fill-row-title">${escapeHtml(item.title || 'Naamloos criterium')}</div>${item.levels.map((text,i) => `<button class="level-choice ${assessment.choices?.[item.id] === i ? 'selected' : ''}" data-level="${i}"><small>${escapeHtml(levelTitle(i,item.weight))}</small>${escapeHtml(text || '-')}<b>${i*item.weight}</b></button>`).join('')}</article>`).join('');
+  $('#fillCriteria').innerHTML = isSinglePoint() ? valid.map(item=>singlePointAssessmentCard(item,assessment,false)).join('') : valid.map(item => `<article class="fill-row" data-id="${escapeHtml(item.id)}"><div class="fill-row-title">${escapeHtml(item.title || 'Naamloos criterium')}</div>${item.levels.map((text,i) => `<button class="level-choice ${assessment.choices?.[item.id] === i ? 'selected' : ''}" data-level="${i}"><small>${escapeHtml(levelTitle(i,item.weight))}</small>${escapeHtml(text || '-')}<b>${i*item.weight}</b></button>`).join('')}</article>`).join('');
   const answered = valid.filter(item => validChoice(assessment.choices?.[item.id])).length, max = maxPoints(valid), total = assessmentScore(valid);
   $('#fillTotal').textContent = `${total}/${max}`;
-  $('#fillGrade').textContent = answered === valid.length ? gradeFor(total,max).toFixed(1).replace('.',',') : '-';
+  $('#fillGrade').textContent = valid.length && answered === valid.length ? gradeFor(total,max).toFixed(1).replace('.',',') : '-';
   $('#fillCriteria').style.setProperty('--level-count',state.levelNames.length);
   saveAssessmentBook();
 }
@@ -1233,7 +1342,7 @@ function openSharedAssessment(currentAssessment) {
   const comment = String(currentAssessment.comment || '').trim();
   $('#sharedCommentText').textContent = comment;
   $('#sharedComment').hidden = !comment;
-  $('#sharedCriteria').innerHTML = valid.map(item => `<article class="fill-row" data-id="${escapeHtml(item.id)}">
+  $('#sharedCriteria').innerHTML = isSinglePoint() ? valid.map(item=>singlePointAssessmentCard(item,currentAssessment,true)).join('') : valid.map(item => `<article class="fill-row" data-id="${escapeHtml(item.id)}">
     <div class="fill-row-title">${escapeHtml(item.title || 'Naamloos criterium')}</div>
     ${item.levels.map((text, i) => {
       const selected = currentAssessment.choices?.[item.id] === i;
@@ -1246,6 +1355,7 @@ function openSharedAssessment(currentAssessment) {
     }).join('')}
   </article>`).join('');
   const max = maxPoints(valid), total = assessmentScore(valid, currentAssessment);
+  if(isSinglePoint())applySinglePointSliderPositions($('#sharedCriteria'),currentAssessment);
   $('#sharedTotal').textContent = `${total}/${max}`;
   $('#sharedGrade').textContent = complete ? gradeFor(total, max).toFixed(1).replace('.', ',') : '-';
   $('#sharedCriteria').style.setProperty('--level-count',state.levelNames.length);
@@ -1304,7 +1414,7 @@ function openResultsPdfDialog() {
 function closeResultsPdfDialog() { $('#resultsPdfDialog').close(); }
 
 function openResultsCsvDialog() {
-  $('#csvIncludePoints').checked = true;
+  $('#csvIncludePoints').checked = !isSinglePoint();$('#csvIncludePoints').disabled=isSinglePoint();
   $('#csvIncludeComments').checked = true;
   $('#csvIncludeShareLinks').checked = true;
   $('#resultsCsvDialog').showModal();
@@ -1386,8 +1496,9 @@ function renderClassOverview() {
   $('#gradeDistribution').innerHTML = gradeEntries.length ? gradeEntries.map(([grade,count]) => `<div class="distribution-row"><span>${escapeHtml(grade)}</span><div class="distribution-track"><div class="distribution-bar" data-width="${count/largestGradeCount*100}"></div></div><b>${count}</b></div>`).join('') : `<p class="overview-empty">Er zijn nog geen volledig beoordeelde ${subjectTerms().plural}.</p>`;
   $('#gradeDistribution').querySelectorAll('[data-width]').forEach(bar => { bar.style.width = `${bar.dataset.width}%`; });
 
+  $('#criteriaAnalysisHeading').textContent=isSinglePoint()?'Gemiddeld cijfer per criterium':'Verdeling per criterium';
   $('#criteriaAnalysisLegend').innerHTML = state.levelNames.map((name,index) => `<span><i class="analysis-level-${index}"></i>${escapeHtml(name.trim() || `Niveau ${index + 1}`)}</span>`).join('');
-  $('#criteriaAnalysis').innerHTML = valid.length ? valid.map(criterion => {
+  $('#criteriaAnalysis').innerHTML = isSinglePoint() ? singlePointAnalysisMarkup(valid,named) : valid.length ? valid.map(criterion => {
     const counts = Array(state.levelNames.length).fill(0);
     named.forEach(item => { const choice = item.choices?.[criterion.id]; if (Number.isInteger(choice) && validChoice(choice)) counts[choice] += 1; });
     const answered = counts.reduce((sum,count) => sum + count,0);
@@ -1463,6 +1574,11 @@ function addStatisticsPdfPage(pdf, addPage = false) {
     });
   }
 
+  if (isSinglePoint()) {
+    pdf.setFillColor(...white);pdf.rect(criteriaX+3,panelY+10,criteriaW-6,9,'F');pdf.setFont('helvetica','bold');pdf.setFontSize(11);pdf.setTextColor(...navy);pdf.text('Gemiddeld cijfer per criterium',criteriaX+5,panelY+15);
+    const rows=valid.map(c=>{const grades=named.map(a=>a.choices?.[c.id]).filter(validChoice);return [c.title,grades.length?(grades.reduce((s,n)=>s+n,0)/grades.length).toFixed(1).replace('.',','):'-',String(grades.length)];});
+    pdf.autoTable({startY:panelY+22,margin:{left:criteriaX+5,right:19,bottom:15},tableWidth:criteriaW-10,head:[['Criterium','Gemiddeld','Beoordeeld']],body:rows,styles:{fontSize:7,cellPadding:2},headStyles:{fillColor:navy,textColor:255}});return;
+  }
   const legendY=panelY+22; state.levelNames.forEach((name,index)=>{ const x=criteriaX+5+index*(167/state.levelNames.length); pdf.setFillColor(...analysisColors()[index]); pdf.roundedRect(x,legendY,3,3,.5,.5,'F'); pdf.setFont('helvetica','normal'); pdf.setFontSize(6.2); pdf.setTextColor(...muted); pdf.text(String(name||`Niveau ${index+1}`).slice(0,state.levelNames.length>3?12:16),x+5,legendY+2.7); });
   const availableH = panelH - 37, rowH = valid.length ? Math.min(8.2,availableH / valid.length) : 8;
   valid.forEach((criterion,index) => {
@@ -1492,15 +1608,15 @@ function addGradeListPdfPage(pdf, addPage = false) {
   const data = gradeListData(), navy = [18,61,85];
   drawResultsPdfHeader(pdf,'Cijferlijst');
   pdf.autoTable({
-    startY:33,head:[[subjectTerms().Singular,'Punten','Cijfer','Opmerking']],
-    body:data.rows.map(item => [item.student,`${item.total}/${item.max}`,item.grade === null ? '' : item.grade.toFixed(1).replace('.',','),item.comment]),
+    startY:33,head:[[subjectTerms().Singular,...(isSinglePoint()?[]:['Punten']),'Cijfer','Opmerking']],
+    body:data.rows.map(item => [item.student,...(isSinglePoint()?[]:[`${item.total}/${item.max}`]),item.grade === null ? '' : item.grade.toFixed(1).replace('.',','),item.comment]),
     margin:{left:14,right:14,bottom:12},
     styles:{font:'helvetica',fontSize:8,cellPadding:2.5,valign:'middle',lineColor:[203,211,214],lineWidth:.2,textColor:[24,48,62],overflow:'hidden'},
     headStyles:{fillColor:navy,textColor:255,fontStyle:'bold'},
     alternateRowStyles:{fillColor:[241,245,246]},
-    columnStyles:{0:{cellWidth:48,fontStyle:'bold'},1:{cellWidth:25,halign:'center'},2:{cellWidth:22,halign:'center',fontStyle:'bold'},3:{cellWidth:174}},
+    columnStyles:isSinglePoint()?{0:{cellWidth:48,fontStyle:'bold'},1:{cellWidth:25,halign:'center',fontStyle:'bold'},2:{cellWidth:196}}:{0:{cellWidth:48,fontStyle:'bold'},1:{cellWidth:25,halign:'center'},2:{cellWidth:22,halign:'center',fontStyle:'bold'},3:{cellWidth:174}},
     didParseCell(cellData) {
-      if (cellData.section !== 'body' || cellData.column.index !== 3 || !cellData.cell.raw) return;
+      if (cellData.section !== 'body' || cellData.column.index !== (isSinglePoint()?2:3) || !cellData.cell.raw) return;
       pdf.setFont('helvetica','normal'); pdf.setFontSize(8);
       const available = 169, textWidth = pdf.getTextWidth(String(cellData.cell.raw));
       if (textWidth > available) cellData.cell.styles.fontSize = Math.max(3.2,8 * available / textWidth);
@@ -1536,9 +1652,9 @@ async function downloadGradeListCsv(options = {}) {
   const data = gradeListData();
   const columns = [
     {heading:subjectTerms().Singular,value:item => item.student},
-    ...(includePoints ? [{heading:'Punten',value:item => `${item.total}/${item.max}`}] : []),
+    ...(includePoints && !isSinglePoint() ? [{heading:'Punten',value:item => `${item.total}/${item.max}`}] : []),
     {heading:'Cijfer',value:item => item.grade === null ? '' : item.grade.toFixed(1).replace('.',',')},
-    ...(includeComments ? [{heading:'Opmerking',value:item => item.comment}] : []),
+    ...(includeComments ? [{heading:'Opmerking',value:item => item.comment},...(isSinglePoint()?validCriteria().map(c=>({heading:`Feedback: ${c.title}`,value:item=>String(item.assessment.feedback?.[c.id]||'')})):[])] : []),
     ...(includeShareLinks ? [{heading:'Deellink',value:item => createShareUrl(item.assessment)}] : [])
   ];
   const lines = [columns.map(column => column.heading)];
@@ -1558,7 +1674,7 @@ function assessmentExportData() {
     assessments:assessmentBook.assessments.filter(assessmentHasContent).map(item => {
       const answered = valid.filter(criterion => validChoice(item.choices?.[criterion.id])).length;
       const total = assessmentScore(valid,item), complete = valid.length > 0 && answered === valid.length;
-      return {id:item.id,student:item.student,teacher:item.teacher,comment:String(item.comment || '').slice(0,160),choices:item.choices,answered,criteriaCount:valid.length,total,max,complete,grade:complete ? gradeFor(total,max) : null};
+      return {id:item.id,student:item.student,teacher:item.teacher,comment:String(item.comment || '').slice(0,160),choices:item.choices,...(isSinglePoint()?{feedback:sanitizeCriterionFeedback(item.feedback)}:{}),answered,criteriaCount:valid.length,total,max,complete,grade:complete ? gradeFor(total,max) : null};
     })
   };
 }
@@ -1626,7 +1742,7 @@ async function loadSharedLink() {
     state = normalizeState(payload.r); conversionNeedsSave=false;
     if (payload.a) {
       sharedLinkMode = true;
-      assessment = {...payload.a,comment:String(payload.a.comment || '').slice(0,160),choices:payload.a.choices || {}};
+      assessment = {...payload.a,comment:String(payload.a.comment || '').slice(0,160),choices:payload.a.choices || {},feedback:sanitizeCriterionFeedback(payload.a.feedback)};
       lockGradingForAssessments([assessment]);
       assessmentBook = {subjectType:payload.s === 'group'?'group':'student',assessments:[assessment],activeId:assessment.id,teacherName:assessment.teacher||'',className:''};
       renderEditor(); openSharedAssessment(assessment);
@@ -1885,6 +2001,19 @@ $('#assessmentComment').addEventListener('input', event => {
   saveAssessmentBook();
 });
 $('#className').addEventListener('input', event => { assessmentBook.className=event.target.value; saveAssessmentBook(); });
+$('#cancelRubricTypeChange').addEventListener('click',()=>finishRubricTypeChange(false));
+$('#confirmRubricTypeChange').addEventListener('click',()=>finishRubricTypeChange(true));
+$('#rubricTypeChangeDialog').addEventListener('cancel',()=>finishRubricTypeChange(false));
+$('#fillCriteria').addEventListener('input',event=>{
+  const row=event.target.closest('[data-sp-id]');if(!row||!isSinglePoint()||sharedLinkMode)return;
+  if(event.target.matches('[data-sp-score]')){if(setSinglePointChoice(row.dataset.spId,Number(event.target.value)))refreshSinglePointCard(row);}
+  if(event.target.matches('[data-sp-feedback]')){assessment.feedback||={};assessment.feedback[row.dataset.spId]=event.target.value.slice(0,1000);saveAssessmentBook();}
+});
+$('#fillCriteria').addEventListener('click',event=>{
+  const row=event.target.closest('[data-sp-id]');if(!row||!isSinglePoint()||sharedLinkMode)return;
+  if(event.target.closest('[data-sp-baseline]')){setSinglePointChoice(row.dataset.spId,5.5);refreshSinglePointCard(row);}
+  if(event.target.closest('[data-sp-clear]')){setSinglePointChoice(row.dataset.spId,undefined);row.querySelector('[data-sp-score]').value=5.5;refreshSinglePointCard(row);}
+});
 $('#fillCriteria').addEventListener('click', event => {
   const button=event.target.closest('.level-choice'), row=event.target.closest('.fill-row'); if(!button||!row)return;
   assessment.choices[row.dataset.id]=Number(button.dataset.level); renderFill();

@@ -8,6 +8,9 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const html = read('ai.html');
 const schema = JSON.parse(read('rubric.schema.json'));
 const example = JSON.parse(read('examples/ai-voorbeeld.rubric'));
+const singlePointExample = JSON.parse(read('examples/ai-single-point-voorbeeld.rubric'));
+const levelsSchema = schema.$defs.levelsRubric;
+const singlePointSchema = schema.$defs.singlePointRubric;
 
 function ai(clipboard) {
   const details = {open:false};
@@ -34,12 +37,12 @@ function theme({preference=null,dark=false,blocked=false}={}) {
 
 test('AI prompt initializes and embeds exactly the downloadable rubric',()=>{
   const a=ai();
-  const match=a.field.value.match(/VOORBEELD VAN HET BESTANDSFORMAAT\n([\s\S]*?)\n\nCONTROLEER VOOR HET AANBIEDEN/);
+  const match=a.field.value.match(/VOORBEELD VAN HET BESTANDSFORMAAT VOOR PUNTNIVEAUS\n([\s\S]*?)\n\nFORMAAT ALLEEN/);
   assert.ok(match);assert.deepEqual(JSON.parse(match[1]),example);
   assert.match(a.field.value,/version: 5/);assert.match(a.field.value,/3 tot en met 5/);
   assert.match(a.field.value,/"mode":"nterm","n":1/);assert.match(a.field.value,/2×/);assert.match(a.field.value,/3×/);
   assert.match(a.field.value,/https:\/\/onlinerubric\.nl\/rubric\.schema\.json/);
-  assert.doesNotMatch(a.field.value,/\.json-bestand|single.point|JSON plakken/);
+  assert.doesNotMatch(a.field.value,/\.json-bestand|JSON plakken/);
 });
 
 test('AI clipboard success copies the whole instruction and starts guided conversation',async()=>{
@@ -64,14 +67,14 @@ test('clipboard can be retried after rejection',async()=>{
 });
 
 test('schema and example agree on v5 point labels, level counts and constraints',()=>{
-  for(const key of schema.required)assert.ok(key in example,key);
-  assert.equal(example.version,schema.properties.version.const);
-  assert.equal(example.rubricType,schema.properties.rubricType.const);
-  assert.ok(schema.properties.rounding.enum.includes(example.rounding));
-  assert.ok(schema.properties.levelNames.enum.some(labels=>JSON.stringify(labels)===JSON.stringify(example.levelNames)));
-  assert.deepEqual(schema.properties.levelNames.enum.map(labels=>labels.length),[3,4,5]);
-  for(const labels of schema.properties.levelNames.enum)assert.deepEqual(labels,labels.map((_,i)=>`${i} ${i===1?'punt':'punten'}`));
-  assert.ok(example.title.length<=schema.properties.title.maxLength);
+  for(const key of levelsSchema.required)assert.ok(key in example,key);
+  assert.equal(example.version,levelsSchema.properties.version.const);
+  assert.equal(example.rubricType,levelsSchema.properties.rubricType.const);
+  assert.ok(levelsSchema.properties.rounding.enum.includes(example.rounding));
+  assert.ok(levelsSchema.properties.levelNames.enum.some(labels=>JSON.stringify(labels)===JSON.stringify(example.levelNames)));
+  assert.deepEqual(levelsSchema.properties.levelNames.enum.map(labels=>labels.length),[3,4,5]);
+  for(const labels of levelsSchema.properties.levelNames.enum)assert.deepEqual(labels,labels.map((_,i)=>`${i} ${i===1?'punt':'punten'}`));
+  assert.ok(example.title.length<=levelsSchema.properties.title.maxLength);
   const fields=schema.$defs.criterion.properties,ids=new Set();
   for(const c of example.criteria){
     for(const key of schema.$defs.criterion.required)assert.ok(key in c,key);
@@ -81,10 +84,10 @@ test('schema and example agree on v5 point labels, level counts and constraints'
     assert.ok(fields.weight.enum.includes(c.weight));
   }
   assert.equal(example.grading.mode,'nterm');assert.equal(example.grading.n,1);
-  const custom=schema.properties.grading.oneOf.find(option=>option.properties.mode.const==='custom');
+  const custom=levelsSchema.properties.grading.oneOf.find(option=>option.properties.mode.const==='custom');
   assert.equal(custom.properties.sixAt.type,'number');assert.equal(custom.properties.sixAt.exclusiveMinimum,0);assert.equal(custom.properties.sixAt.exclusiveMaximum,100);
   for(const count of [3,4,5]){
-    const condition=schema.allOf.find(rule=>rule.if.properties.levelNames.minItems===count);
+    const condition=levelsSchema.allOf.find(rule=>rule.if.properties.levelNames.minItems===count);
     assert.equal(condition.if.properties.levelNames.maxItems,count);
     assert.deepEqual(condition.then.properties.criteria.items.properties.levels,{minItems:count,maxItems:count});
   }
@@ -155,4 +158,41 @@ test('guided prompt waits for goals, optional files and explicit confirmation be
   assert.match(html,/en verstuur het bericht/);
   assert.match(html,/eigen account/);
   assert.doesNotMatch(html,/A \+ B|onderdeel [AB]|Stel één bericht samen/);
+});
+
+
+test('AI single point example, instructions and schema agree without changing the default',()=>{
+  const prompt=ai().field.value;
+  const match=prompt.match(/VOORBEELD SINGLE POINT BESTAND\n([\s\S]*?)\n\nCONTROLEER VOOR HET AANBIEDEN/);
+  assert.ok(match);assert.deepEqual(JSON.parse(match[1]),singlePointExample);
+  assert.match(prompt,/Maak alleen een single point rubric als ik daar zelf om vraag/);
+  assert.match(prompt,/6 criteria en 3 niveaus/);
+  assert.match(prompt,/verwachting voor een 5,5/);
+  assert.match(prompt,/cijfer van 0 tot en met 10/);
+  assert.match(prompt,/gewogen gemiddelde, zonder N-term/);
+  assert.match(prompt,/description:.*maximaal 1000 tekens/);
+  assert.match(html,/href="examples\/ai-single-point-voorbeeld\.rubric" download=/);
+  assert.deepEqual(schema.oneOf,[{$ref:'#/$defs/levelsRubric'},{$ref:'#/$defs/singlePointRubric'}]);
+  for(const key of singlePointSchema.required)assert.ok(key in singlePointExample,key);
+  const fields=singlePointSchema.properties;
+  assert.equal(singlePointExample.version,fields.version.const);
+  assert.equal(singlePointExample.rubricType,fields.rubricType.const);
+  assert.equal(singlePointExample.rounding,fields.rounding.const);
+  assert.equal(singlePointExample.grading.mode,fields.grading.properties.mode.const);
+  assert.deepEqual(singlePointExample.levelNames,[]);
+  assert.equal(fields.levelNames.maxItems,0);
+  assert.equal(fields.grading.additionalProperties,false);
+  const criterion=schema.$defs.singlePointCriterion;
+  const ids=new Set();
+  for(const c of singlePointExample.criteria){
+    for(const key of criterion.required)assert.ok(key in c,key);
+    assert.match(c.id,new RegExp(criterion.properties.id.pattern));assert.equal(ids.has(c.id),false);ids.add(c.id);
+    assert.ok(c.title.length<=criterion.properties.title.maxLength);
+    assert.equal(typeof c.description,'string');assert.ok(c.description.length<=1000);
+    assert.equal(criterion.properties.description.maxLength,1000);
+    assert.ok(criterion.properties.weight.enum.includes(c.weight));
+    assert.equal(c.levels,undefined);assert.equal(c.feedback,undefined);assert.equal(c.grade,undefined);
+  }
+  assert.equal(criterion.properties.levels.maxItems,0);
+  assert.equal(singlePointExample.assessments,undefined);
 });

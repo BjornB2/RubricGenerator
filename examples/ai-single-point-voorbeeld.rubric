@@ -1,0 +1,19 @@
+{
+  "version": 6,
+  "rubricType": "single-point",
+  "rounding": "decimal",
+  "grading": {
+    "mode": "direct"
+  },
+  "subjectType": "student",
+  "title": "Ontwerpverslag",
+  "levelNames": [],
+  "criteria": [
+    {
+      "id": "onderbouwing",
+      "title": "Onderbouwing van ontwerpkeuzes",
+      "description": "De belangrijkste ontwerpkeuzes zijn onderbouwd met de eisen uit de opdracht. De leerling legt uit waarom deze keuzes bij de opdracht passen.",
+      "weight": 1
+    }
+  ]
+}

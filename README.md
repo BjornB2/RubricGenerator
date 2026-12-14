@@ -8,7 +8,7 @@ OnlineRubric is een gratis Nederlandstalige webtool voor docenten. Je hebt voor 
 
 ## Van rubric naar resultaat
 
-1. **Ontwerpen:** maak een rubric met drie, vier of vijf puntniveaus en bepaal de weging per criterium. De N-term staat standaard op 1,0 en is aanpasbaar.
+1. **Ontwerpen:** kies drie, vier of vijf puntniveaus, of een single point rubric. Bepaal de weging per criterium. Puntniveaus gebruiken standaard N-term 1,0; single point gebruikt het gewogen gemiddelde van criteriumcijfers.
 2. **Invullen:** voeg leerlingen of groepen toe en beoordeel hun werk. Leerlingen kun je importeren uit Magister; groepen uit een groepsbestand of opgeslagen groepenlijst.
 3. **Resultaten:** bekijk het overzicht en deel beoordelingen via PDF of een persoonlijke deellink. Download cijfers als CSV.
 
@@ -27,6 +27,10 @@ Op de [AI-hulppagina](https://onlinerubric.nl/ai.html) kopieer je de basisprompt
 Een leerlingdeellink toont alleen de betreffende beoordeling. Het is een momentopname: na wijzigingen moet je een nieuwe link delen. Oudere rubricbestanden behouden hun oorspronkelijke cijferberekening totdat je bewust omzet naar de N-term. Bestaande deellinks blijven ongewijzigd.
 
 ![De leerlingweergave van een ingevulde rubric](docs/screenshots/learner-view.jpg)
+
+Bij een **single point rubric** beschrijf je per criterium de verwachting voor een 5,5. Je beoordeelt met sliders van 0 tot 10 en kunt per criterium feedback toevoegen. De leerling ziet dezelfde indeling met vaste cijferbalken.
+
+![Single-point beoordeling voor een leerling](docs/screenshots/single-point.jpg)
 
 *De namen en beoordelingen in de screenshots zijn fictief.*
 

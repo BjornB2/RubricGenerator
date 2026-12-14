@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="styles.css?v=nt4-58">
   <link rel="stylesheet" href="navigation.css?v=3">
   <link rel="stylesheet" href="enhancements.css?v=3">
+  <link rel="stylesheet" href="single-point.css?v=1">
 </head>
 <body>
   <header class="app-header no-print">
@@ -91,7 +92,7 @@
       <div>
         <p class="eyebrow">Rubric ontwerpen</p>
         <h1>Maak beoordelen helder.</h1>
-        <p>Kies drie tot vijf niveaus, vul de beschrijvingen per criterium in en bepaal met de schuif hoe zwaar het meetelt. Je werk wordt automatisch in deze browser bewaard.</p>
+        <p>Kies drie tot vijf niveaus of een single point rubric. Beschrijf wat je verwacht en bepaal met de schuif hoe zwaar elk criterium meetelt. Je werk wordt automatisch in deze browser bewaard.</p>
       </div>
       <div class="autosave" id="saveStatus" role="status"><span></span> Bewaard in deze browser</div>
     </section>
@@ -135,16 +136,16 @@
           <p id="gradingSummary" class="grading-explanation"></p>
           <p id="gradingLockedNotice" class="grading-explanation" hidden>Er zijn al beoordelingen ingevuld. Het aantal niveaus en de afronding staan vast. De N-term en weegfactoren kun je wijzigen; cijfers worden dan opnieuw berekend. Eerder verstuurde deellinks blijven ongewijzigd. Deel gewijzigde beoordelingen opnieuw.</p>
           <div class="grading-trial"><label for="gradingTrial">Probeer een puntenscore: <output id="gradingTrialPoints"></output></label><input id="gradingTrial" type="range" min="0" max="20" value="10"><p>Eindcijfer: <output id="gradingTrialGrade"></output></p></div>
-          <button id="copyWithoutAssessments" type="button" class="button button-ghost" hidden>Kopie maken zonder beoordelingen</button>
         </div>
           </div>
         </details>
+        <button id="copyWithoutAssessments" type="button" class="button button-ghost field-wide" hidden>Kopie maken zonder beoordelingen</button>
       </div>
     </section>
 
     <section class="criteria-section" aria-labelledby="criteriaHeading">
       <div class="section-heading section-heading-row">
-        <div class="heading-group"><span class="step">02</span><div><h2 id="criteriaHeading">Criteria</h2><p>De score loopt van 0 tot het hoogste niveau, vermenigvuldigd met het gewicht.</p></div></div>
+        <div class="heading-group"><span class="step">02</span><div><h2 id="criteriaHeading">Criteria</h2><p id="criteriaDescription">De score loopt van 0 tot het hoogste niveau, vermenigvuldigd met het gewicht.</p></div></div>
       </div>
       <div id="criteriaList" class="criteria-list"></div>
       <button class="add-card" id="addCriterionBottom"><span>+</span> Nog een criterium toevoegen</button>
@@ -180,7 +181,8 @@
 
       <section class="help-grid">
         <article><h2>Puntniveaus en weegfactoren</h2><p>Drie niveaus leveren standaard 0, 1 of 2 punten op; bij vier niveaus zijn dat 0 tot en met 3 punten en bij vijf 0 tot en met 4. De beschrijving in elk vak maakt het kwaliteitsverschil duidelijk. Een criterium dat 2× meetelt, levert bij drie niveaus 0, 2 of 4 punten op.</p></article>
-        <article><h2>Hoe ontstaat het cijfer?</h2><p>Nieuwe rubrics gebruiken standaard N-term 1,0. Dat is een lineaire schaal van 1 tot 10: 0% van de punten geeft een 1,0, 50% geeft een 5,5 en 100% geeft een 10. Cijfers worden standaard op één decimaal afgerond. Je kunt ook kiezen voor halve cijfers.</p></article>
+        <article><h2>Single point rubric</h2><p>Kies <strong>Single point rubric</strong> bij <strong>Aantal niveaus</strong>. Beschrijf per criterium wat een leerling voor een 5,5 laat zien en stel de weegfactor in. Bij invullen geef je met de cijferslider een cijfer van 0 tot 10 en voeg je eventueel feedback toe. De slider begint visueel bij 5,5, maar telt pas mee nadat je hem bedient of <strong>5,5 toekennen</strong> kiest. Het eindcijfer is het gewogen gemiddelde op één decimaal. N-term en Geavanceerd zijn voor deze rubricsoort niet van toepassing. De leerlingdeellink toont vaste cijferbalken en feedback.</p></article>
+        <article><h2>Hoe ontstaat het cijfer?</h2><p>Rubrics met puntniveaus gebruiken standaard N-term 1,0. Dat is een lineaire schaal van 1 tot 10: 0% van de punten geeft een 1,0, 50% geeft een 5,5 en 100% geeft een 10. Cijfers worden standaard op één decimaal afgerond. Je kunt ook kiezen voor halve cijfers.</p></article>
         <article><h2>Normering aanpassen</h2><p>Onder <strong>Rubricinstellingen → Geavanceerd</strong> vind je de N-term en afronding. Standaard is deze 1,0. Een hogere N-term geeft bij hetzelfde aantal punten een hoger cijfer; een lagere N-term een lager cijfer. Het vraagteken legt de berekening uit en met de puntenslider probeer je het effect uit. Je kunt de N-term ook na het beoordelen wijzigen. Cijfers worden opnieuw berekend; deel gewijzigde beoordelingen opnieuw. Het aantal niveaus en de afronding staan na de eerste beoordeling vast.</p></article>
         <article><h2>Een weegfactor achteraf wijzigen</h2><p>Een weegfactor mag ook na het beoordelen worden aangepast. Je krijgt eerst een bevestiging: de bestaande cijfers worden opnieuw berekend. Eerder verstuurde deellinks veranderen niet. Kopieer en deel aangepaste beoordelingen daarom opnieuw.</p></article>
         <article><h2>Leerlingen en groepen importeren</h2><p>Gebruik op <strong>Rubric invullen</strong> de knop <strong>Leerlingen importeren</strong> of <strong>Groepen importeren</strong>. Leerlingen importeer je uit een Magister-CSV of een opgeslagen leerlinglijst. Bij een Magister-leerlinglijst kies je voornamen of volledige namen. Groepen importeer je uit een groepsbestand of een eerder opgeslagen groepenlijst. Je kunt ook een lijst uit een compleet klasbestand openen. De lijst vervangt je huidige leerlingen of groepen én hun beoordelingen; je rubric blijft behouden.</p></article>
@@ -375,7 +377,7 @@
           <div class="grade-distribution" id="gradeDistribution"></div>
         </article>
         <article class="overview-panel criteria-analysis-panel">
-          <div class="overview-panel-heading"><div><p class="eyebrow">Criteria</p><h2>Verdeling per criterium</h2></div><small>Ook gedeeltelijk ingevulde beoordelingen</small></div>
+          <div class="overview-panel-heading"><div><p class="eyebrow">Criteria</p><h2 id="criteriaAnalysisHeading">Verdeling per criterium</h2></div><small>Ook gedeeltelijk ingevulde beoordelingen</small></div>
           <div class="criteria-analysis-legend" id="criteriaAnalysisLegend"></div>
           <div class="criteria-analysis" id="criteriaAnalysis"></div>
         </article>
@@ -569,6 +571,7 @@
     <p>OnlineRubric past deze grenzen automatisch toe en rondt daarna af volgens je gekozen instelling.</p><p><a href="https://www.examenblad.nl/system/files/2017/De_N-term_in_werking.pdf" target="_blank" rel="noopener noreferrer">Officiële uitleg: de N-term in werking</a></p>
     <div class="import-dialog-actions"><button id="closeNtermHelp" class="button button-accent" type="button">Sluiten</button></div>
   </div></dialog>
+  <dialog class="import-dialog" id="rubricTypeChangeDialog" aria-labelledby="rubricTypeChangeTitle"><div class="import-dialog-content"><p class="eyebrow">Rubricsoort wijzigen</p><h2 id="rubricTypeChangeTitle">Overstappen op een andere rubricsoort?</h2><p>Titels en weegfactoren blijven behouden. Bij overstappen naar single point wordt de middelste niveaubeschrijving meegenomen. Bij teruggaan naar puntniveaus komt de single-pointbeschrijving in het middelste niveau; andere niveauteksten vervallen.</p><div class="import-dialog-actions confirmation-dialog-actions"><button id="cancelRubricTypeChange" type="button" class="button button-ghost" autofocus>Annuleren</button><button id="confirmRubricTypeChange" type="button" class="button button-accent">Rubricsoort wijzigen</button></div></div></dialog>
   <dialog class="import-dialog" id="weightChangeDialog" aria-labelledby="weightChangeTitle" aria-describedby="weightChangeSummary weightChangeDescription"><div class="import-dialog-content">
     <p class="eyebrow">Bestaande beoordelingen</p><h2 id="weightChangeTitle">Weegfactor wijzigen?</h2>
     <p id="weightChangeSummary"></p>
@@ -586,8 +589,9 @@
   <script src="vendor/jspdf.umd.min.js"></script>
   <script src="vendor/jspdf.plugin.autotable.min.js"></script>
   <script src="vendor/jszip.min.js"></script>
-  <script src="app.js?v=nt2-64"></script>
+  <script src="single-point-pdf.js?v=1"></script>
+  <script src="app.js?v=sp1-64"></script>
   <script src="navigation.js?v=4"></script>
-  <script src="enhancements.js?v=nt2-5"></script>
+  <script src="enhancements.js?v=sp1-5"></script>
 </body>
 </html>

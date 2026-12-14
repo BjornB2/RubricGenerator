@@ -122,7 +122,7 @@
     previous.setAttribute('aria-label', `Vorige ${terms.singular}`);
     next.setAttribute('aria-label', `Volgende ${terms.singular}`);
     const criteria = validCriteria();
-    const answered = criteria.filter(item => Number.isInteger(assessment.choices?.[item.id])).length;
+    const answered = criteria.filter(item => validChoice(assessment.choices?.[item.id])).length;
     progress.textContent = `${answered} van ${criteria.length} ${criteria.length === 1 ? 'criterium' : 'criteria'} beoordeeld`;
   };
   $('#editStudentNameButton').addEventListener('click', () => {

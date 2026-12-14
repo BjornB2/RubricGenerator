@@ -1,142 +1,16 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://onlinerubric.nl/rubric.schema.json",
-  "title": "OnlineRubric — rubric met puntniveaus, versie 5",
-  "description": "Ontwerpbestand voor OnlineRubric, opgeslagen als UTF-8 JSON met extensie .rubric. Niveaus staan van laag naar hoog. Alle criterium-id’s moeten uniek zijn; controleer dit aanvullend op dit schema.",
-  "type": "object",
-  "required": [
-    "version",
-    "rubricType",
-    "rounding",
-    "title",
-    "levelNames",
-    "criteria",
-    "grading"
-  ],
-  "properties": {
-    "version": {
-      "const": 5
+  "title": "OnlineRubric — puntniveaus (versie 5) en single point (versie 6)",
+  "description": "Ontwerpbestand voor OnlineRubric, opgeslagen als UTF-8 JSON met extensie .rubric. Puntniveaus lopen van laag naar hoog. Bij single point beschrijft description de verwachting voor een 5,5. Alle criterium-id’s moeten uniek zijn; controleer dit aanvullend op dit schema.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/levelsRubric"
     },
-    "rubricType": {
-      "const": "levels"
-    },
-    "rounding": {
-      "enum": [
-        "decimal",
-        "half"
-      ]
-    },
-    "subjectType": {
-      "enum": [
-        "student",
-        "group"
-      ],
-      "default": "student"
-    },
-    "title": {
-      "type": "string",
-      "maxLength": 120
-    },
-    "levelNames": {
-      "enum": [
-        [
-          "0 punten",
-          "1 punt",
-          "2 punten"
-        ],
-        [
-          "0 punten",
-          "1 punt",
-          "2 punten",
-          "3 punten"
-        ],
-        [
-          "0 punten",
-          "1 punt",
-          "2 punten",
-          "3 punten",
-          "4 punten"
-        ]
-      ]
-    },
-    "criteria": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "$ref": "#/$defs/criterion"
-      }
-    },
-    "exportedAt": {
-      "type": "string",
-      "description": "Optioneel tijdstip van export."
-    },
-    "grading": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "mode",
-            "n"
-          ],
-          "properties": {
-            "mode": {
-              "const": "nterm"
-            },
-            "n": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 2,
-              "multipleOf": 0.1
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "mode"
-          ],
-          "properties": {
-            "mode": {
-              "const": "linear"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "mode",
-            "sixAt"
-          ],
-          "properties": {
-            "mode": {
-              "const": "custom"
-            },
-            "sixAt": {
-              "type": "number",
-              "exclusiveMinimum": 0,
-              "exclusiveMaximum": 100
-            }
-          },
-          "additionalProperties": false
-        }
-      ]
-    },
-    "gradingLocked": {
-      "type": "boolean",
-      "description": "Optioneel: de cijferinstellingen zijn vastgezet. Laat dit bij AI-generatie weg."
-    },
-    "gradingCriteria": {
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "pattern": "^[A-Za-z0-9_-]{1,100}$"
-      },
-      "description": "Optionele lijst met criterium-id’s die meetellen nadat de cijferberekening is vastgezet. Elk id moet bestaan in criteria. Weglaten bij het maken van een nieuwe rubric."
+    {
+      "$ref": "#/$defs/singlePointRubric"
     }
-  },
+  ],
   "$defs": {
     "criterion": {
       "type": "object",
@@ -173,80 +47,312 @@
           ]
         }
       }
-    }
-  },
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "levelNames": {
-            "minItems": 3,
-            "maxItems": 3
+    },
+    "levelsRubric": {
+      "type": "object",
+      "required": [
+        "version",
+        "rubricType",
+        "rounding",
+        "title",
+        "levelNames",
+        "criteria",
+        "grading"
+      ],
+      "properties": {
+        "version": {
+          "const": 5
+        },
+        "rubricType": {
+          "const": "levels"
+        },
+        "rounding": {
+          "enum": [
+            "decimal",
+            "half"
+          ]
+        },
+        "subjectType": {
+          "enum": [
+            "student",
+            "group"
+          ],
+          "default": "student"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "levelNames": {
+          "enum": [
+            [
+              "0 punten",
+              "1 punt",
+              "2 punten"
+            ],
+            [
+              "0 punten",
+              "1 punt",
+              "2 punten",
+              "3 punten"
+            ],
+            [
+              "0 punten",
+              "1 punt",
+              "2 punten",
+              "3 punten",
+              "4 punten"
+            ]
+          ]
+        },
+        "criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/criterion"
           }
+        },
+        "exportedAt": {
+          "type": "string",
+          "description": "Optioneel tijdstip van export."
+        },
+        "grading": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "mode",
+                "n"
+              ],
+              "properties": {
+                "mode": {
+                  "const": "nterm"
+                },
+                "n": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2,
+                  "multipleOf": 0.1
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "mode"
+              ],
+              "properties": {
+                "mode": {
+                  "const": "linear"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "mode",
+                "sixAt"
+              ],
+              "properties": {
+                "mode": {
+                  "const": "custom"
+                },
+                "sixAt": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "exclusiveMaximum": 100
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "gradingLocked": {
+          "type": "boolean",
+          "description": "Optioneel: de cijferinstellingen zijn vastgezet. Laat dit bij AI-generatie weg."
+        },
+        "gradingCriteria": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          },
+          "description": "Optionele lijst met criterium-id’s die meetellen nadat de cijferberekening is vastgezet. Elk id moet bestaan in criteria. Weglaten bij het maken van een nieuwe rubric."
         }
       },
-      "then": {
-        "properties": {
-          "criteria": {
-            "items": {
-              "properties": {
-                "levels": {
-                  "minItems": 3,
-                  "maxItems": 3
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "levelNames": {
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "criteria": {
+                "items": {
+                  "properties": {
+                    "levels": {
+                      "minItems": 3,
+                      "maxItems": 3
+                    }
+                  }
                 }
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "levelNames": {
+                "minItems": 4,
+                "maxItems": 4
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "criteria": {
+                "items": {
+                  "properties": {
+                    "levels": {
+                      "minItems": 4,
+                      "maxItems": 4
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "levelNames": {
+                "minItems": 5,
+                "maxItems": 5
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "criteria": {
+                "items": {
+                  "properties": {
+                    "levels": {
+                      "minItems": 5,
+                      "maxItems": 5
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "singlePointCriterion": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "description",
+        "weight"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "weight": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        "levels": {
+          "type": "array",
+          "maxItems": 0
         }
       }
     },
-    {
-      "if": {
-        "properties": {
-          "levelNames": {
-            "minItems": 4,
-            "maxItems": 4
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "criteria": {
-            "items": {
-              "properties": {
-                "levels": {
-                  "minItems": 4,
-                  "maxItems": 4
-                }
-              }
+    "singlePointRubric": {
+      "type": "object",
+      "required": [
+        "version",
+        "rubricType",
+        "rounding",
+        "grading",
+        "title",
+        "levelNames",
+        "criteria"
+      ],
+      "properties": {
+        "version": {
+          "const": 6
+        },
+        "rubricType": {
+          "const": "single-point"
+        },
+        "rounding": {
+          "const": "decimal"
+        },
+        "grading": {
+          "type": "object",
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "const": "direct"
             }
+          },
+          "additionalProperties": false
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "subjectType": {
+          "enum": [
+            "student",
+            "group"
+          ],
+          "default": "student"
+        },
+        "levelNames": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/singlePointCriterion"
           }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "levelNames": {
-            "minItems": 5,
-            "maxItems": 5
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "criteria": {
-            "items": {
-              "properties": {
-                "levels": {
-                  "minItems": 5,
-                  "maxItems": 5
-                }
-              }
-            }
-          }
+        },
+        "exportedAt": {
+          "type": "string",
+          "description": "Optioneel tijdstip van export."
         }
       }
     }
-  ]
+  }
 }
