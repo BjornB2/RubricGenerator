@@ -9,7 +9,7 @@ if out.exists():
 out.mkdir(parents=True)
 for name in ('index.html', 'app.js', 'styles.css', 'navigation.js', 'navigation.css',
              'enhancements.js', 'enhancements.css', 'ai.html', 'ai.js', 'ai.css',
-             'ai-theme.js', 'support-pages.css', 'single-point.css', 'single-point-pdf.js', 'rubric.schema.json', 'CNAME', 'LICENSE'):
+             'ai-theme.js', 'ai-route.js', 'support-navigation.js', 'support-pages.css', 'single-point.css', 'single-point-pdf.js', 'rubric.schema.json', 'CNAME', 'LICENSE'):
     shutil.copy2(root / name, out / name)
 for name in ('vendor', 'examples'):
     shutil.copytree(root / name, out / name)

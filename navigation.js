@@ -106,7 +106,7 @@
     const shared = document.getElementById('sharedAssessmentScreen')?.classList.contains('active');
     document.body.classList.toggle('desktop-navigation-shared', Boolean(shared));
     sidebar.hidden = Boolean(shared);
-    const view = document.getElementById('helpScreen')?.classList.contains('active') || document.getElementById('preview')?.classList.contains('active')
+    const view = document.getElementById('aiScreen')?.classList.contains('active') || document.getElementById('helpScreen')?.classList.contains('active') || document.getElementById('preview')?.classList.contains('active')
       ? null : document.getElementById('classOverviewScreen')?.classList.contains('active')
         ? 'results' : document.getElementById('fillScreen')?.classList.contains('active') ? 'fill' : 'editor';
     tabs.forEach(tab => {
@@ -115,7 +115,7 @@
     });
   }
   const observer = new MutationObserver(syncView);
-  ['fillScreen', 'classOverviewScreen', 'sharedAssessmentScreen', 'helpScreen', 'preview'].forEach(id => {
+  ['fillScreen', 'classOverviewScreen', 'sharedAssessmentScreen', 'helpScreen', 'aiScreen', 'preview'].forEach(id => {
     const element = document.getElementById(id);
     if (element) observer.observe(element, {attributes: true, attributeFilter: ['class']});
   });

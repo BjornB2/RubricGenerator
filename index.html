@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="navigation.css?v=3">
   <link rel="stylesheet" href="enhancements.css?v=3">
   <link rel="stylesheet" href="single-point.css?v=5">
-  <link rel="stylesheet" href="support-pages.css?v=1">
+  <link rel="stylesheet" href="support-pages.css?v=2">
 </head>
 <body>
   <header class="app-header no-print">
@@ -160,11 +160,31 @@
     <footer class="site-footer"><a href="https://github.com/BjornB2/RubricGenerator" target="_blank" rel="noopener noreferrer">Bekijk OnlineRubric op GitHub</a> · <a href="ai.html">Rubric maken met AI</a></footer>
   </main>
 
+  <section id="aiScreen" class="help-screen no-print" aria-hidden="true"><main class="help-shell ai-content">
+    <div class="intro"><p class="eyebrow">Een vliegende start</p><h1>Een rubric maken met je eigen AI</h1><p>Laat je eigen AI een rubricbestand maken en open dat daarna in OnlineRubric.</p></div>
+    <aside class="ai-service-note" aria-label="Je gebruikt een eigen AI-dienst"><strong>Maak je rubric met je eigen AI.</strong><p>Gebruik je eigen AI-dienst en account. Met de basisprompt hieronder helpt je AI je stap voor stap een rubric te maken. Het resultaat open je vervolgens in OnlineRubric.</p></aside>
+    <ol class="steps">
+      <li><span class="step">1</span><div><h2>Kopieer en verstuur de basisprompt</h2><p>Open een nieuw gesprek in je eigen AI-dienst, met je eigen account. Kopieer de basisprompt hieronder, plak hem in het berichtveld en verstuur het bericht. Je hoeft vooraf niets aan te vullen.</p>
+        <button id="copyInstruction" type="button" class="button primary">Kopieer basisprompt</button><p id="copyStatus" class="status" role="status" aria-live="polite"></p><details><summary>Bekijk de basisprompt die je kopieert</summary><label class="instruction-label" for="aiInstruction">Deze prompt bevat de gespreksaanpak en het bestandsformaat. Verstuur hem volledig naar je eigen AI.</label><textarea id="aiInstruction" readonly spellcheck="false" rows="18"></textarea></details>
+      </div></li>
+      <li><span class="step">2</span><div><h2>Bespreek wat je wilt beoordelen</h2><p>De AI vraagt eerst naar je opdracht en doelgroep en daarna of je ondersteunende bestanden wilt toevoegen. Upload bijvoorbeeld de opdrachtbeschrijving, leerdoelen of lesmateriaal; zonder bestanden doorgaan kan ook.</p><p>Daarna vraagt de AI gericht door over de beoordelingsdoelen, wat leerlingen moeten laten zien en wat buiten de beoordeling valt. Hij stelt steeds één vraag tegelijk. Controleer de samenvatting voordat hij criteria uitwerkt.</p><p class="privacy-note">Deel alleen les- en projectmateriaal dat je met de gekozen AI mag delen. Laat leerlingnamen, cijfers en beoordelingen weg.</p></div></li>
+      <li><span class="step">3</span><div><h2>Controleer het voorstel</h2><p>Kies samen met de AI voor 3, 4 of 5 puntniveaus of een single point rubric. De AI vraagt dit expliciet als je voorkeur nog niet duidelijk is. Bij single point krijg je per criterium één beschrijving van de verwachting voor een 5,5, in plaats van puntniveaus. Bespreek daarna het aantal criteria en de weging. De AI toont vervolgens een voorstel. Laat het aanpassen totdat het aansluit bij je opdracht en leerdoelen. <strong>Na jouw akkoord</strong> maakt de AI het downloadbare .rubric-bestand.</p></div></li>
+      <li><span class="step">4</span><div><h2>Open het bestand in OnlineRubric</h2><p>Download het <strong>.rubric-bestand</strong> bij je eigen AI. Ga terug naar OnlineRubric en kies <strong>Bestand openen</strong>. Controleer de inhoud voordat je gaat beoordelen.</p><p>Geeft je AI alleen tekst terug? Vraag: “Maak hiervan een downloadbaar .rubric-bestand met de JSON-inhoud, zonder extra tekst.”</p></div></li>
+    </ol>
+    <section class="resources" aria-labelledby="resourcesHeading">
+      <h2 id="resourcesHeading">Voorbeelden en bestandsformaat</h2>
+      <p>Je kunt ook een voorbeeldbestand aan je eigen AI meegeven. Kies het type rubric dat bij je opdracht past.</p>
+      <div class="resource-examples">
+        <article><h3>Rubric met puntniveaus</h3><p>3, 4 of 5 niveaus met een beschrijving per niveau. Standaard N-term 1,0.</p><a id="exampleDownload" class="button secondary" href="examples/ai-voorbeeld.rubric" download="OnlineRubric-voorbeeld.rubric">Download voorbeeld</a></article>
+        <article><h3>Single point rubric</h3><p>Eén beschrijving per criterium: wat nodig is voor een voldoende. Bij beoordelen geef je een cijfer van 1 tot 10, met optionele verbeterpunten en sterke punten.</p><a class="button secondary" href="examples/ai-single-point-voorbeeld.rubric" download="OnlineRubric-single-point-voorbeeld.rubric">Download single point voorbeeld</a></article>
+      </div>
+      <p class="small">De AI maakt het ontwerp. Leerlingen en beoordelingen voeg je daarna in OnlineRubric toe. Bij beide rubricsoorten bepalen de weegfactoren hoe zwaar elk criterium meetelt.</p>
+      <details class="resource-format"><summary>Technisch bestandsformaat</summary><p class="small">De formaatspecificatie beschrijft beide rubricsoorten voor AI’s en ontwikkelaars.</p><a href="rubric.schema.json" download>Download formaatspecificatie (JSON Schema)</a></details>
+    </section>
+</main></section>
+
   <section id="helpScreen" class="help-screen no-print" aria-hidden="true">
-    <header class="help-toolbar support-header">
-      <div class="support-brand">OnlineRubric<small>ontwerpen, beoordelen en delen</small></div>
-      <button class="support-back" id="closeHelpButton">← Terug naar de rubric</button>
-    </header>
+    <button id="closeHelpButton" hidden>Sluiten</button>
     <main class="help-shell">
       <section class="help-intro">
         <p class="eyebrow">Van ontwerp tot beoordeling</p>
@@ -591,8 +611,10 @@
   <script src="vendor/jspdf.plugin.autotable.min.js"></script>
   <script src="vendor/jszip.min.js"></script>
   <script src="single-point-pdf.js?v=6"></script>
-  <script src="app.js?v=sp7-68"></script>
-  <script src="navigation.js?v=4"></script>
+  <script src="app.js?v=sp7-69"></script>
+  <script src="ai.js?v=8"></script>
+  <script src="support-navigation.js?v=1"></script>
+  <script src="navigation.js?v=5"></script>
   <script src="enhancements.js?v=sp1-5"></script>
 </body>
 </html>

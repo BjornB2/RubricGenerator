@@ -972,7 +972,7 @@ function openHelp() {
   closeMobileMenu(); document.body.classList.add('mobile-actions-hidden');
   $('#fillScreen').classList.remove('active'); $('#fillScreen').setAttribute('aria-hidden','true');
   $('#classOverviewScreen').classList.remove('active'); $('#classOverviewScreen').setAttribute('aria-hidden','true');
-  $('#editor').style.display = 'none'; $('.app-header').style.display = 'none';
+  $('#editor').style.display = 'none'; $('.app-header').style.display = '';
   $('#helpScreen').classList.add('active'); $('#helpScreen').setAttribute('aria-hidden','false');
   document.title = 'Uitleg – OnlineRubric'; window.scrollTo(0,0);
 }
