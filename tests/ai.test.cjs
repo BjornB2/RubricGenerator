@@ -42,10 +42,10 @@ test('AI prompt initializes and embeds exactly the downloadable rubric',()=>{
   assert.doesNotMatch(a.field.value,/\.json-bestand|single.point|JSON plakken/);
 });
 
-test('AI clipboard success copies the whole instruction and confirms A+B workflow',async()=>{
+test('AI clipboard success copies the whole instruction and starts guided conversation',async()=>{
   let copied;
   const a=ai({writeText:async text=>{copied=text;}});
-  await a.click();assert.equal(copied,a.field.value);assert.match(a.status.textContent,/A en B samen/);
+  await a.click();assert.equal(copied,a.field.value);assert.match(a.status.textContent,/verstuur hem in een nieuw gesprek/);
   assert.equal(a.details.open,false);assert.equal(a.field.selected,false);
 });
 
@@ -142,4 +142,17 @@ test('AI help CSP permits same-origin scripts and blocks connections, forms and 
   for(const directive of ["default-src 'self'","script-src 'self'","style-src 'self'","connect-src 'none'","object-src 'none'","frame-src 'none'","form-action 'none'"])assert.ok(policy.includes(directive),directive);
   assert.doesNotMatch(html,/<script(?![^>]*src=)[^>]*>[\s\S]*?\S[\s\S]*?<\/script>/);
   assert.doesNotMatch(html,/\son(?:click|load|change)=/);
+});
+
+test('guided prompt waits for goals, optional files and explicit confirmation before rubric output',()=>{
+  const prompt=ai().field.value;
+  assert.match(prompt,/steeds één vraag tegelijk/);
+  assert.match(prompt,/ondersteunende bestanden/);
+  assert.match(prompt,/wat buiten de beoordeling valt/);
+  assert.match(prompt,/Wacht op mijn bevestiging voordat je criteria ontwerpt/);
+  assert.match(prompt,/Maak pas daarna het downloadbare bestand/);
+  assert.match(prompt,/Begin nu alleen met de eerste vraag/);
+  assert.match(html,/verstuur hem direct/);
+  assert.match(html,/eigen account/);
+  assert.doesNotMatch(html,/A \+ B|onderdeel [AB]|Stel één bericht samen/);
 });

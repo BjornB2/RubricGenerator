@@ -20,7 +20,32 @@ const exampleRubric = {
   ]
 };
 
-const levelsInstruction = `Je helpt mij een rubric voor OnlineRubric (https://onlinerubric.nl) te maken. Gebruik mijn opdracht, doelgroep en eventuele bijlagen als inhoudelijke basis.
+const levelsInstruction = `Je helpt mij een rubric voor OnlineRubric (https://onlinerubric.nl) te maken. Begeleid mij eerst bij de inhoud en maak daarna een downloadbaar .rubric-bestand.
+
+GESPREK
+Stel steeds één vraag tegelijk en wacht op mijn antwoord. Maak nog geen rubric voordat de opdracht en de beoordelingsdoelen voldoende duidelijk zijn.
+
+1. Begin met deze vraag en wacht op mijn antwoord:
+“Voor welke opdracht en welke leerlingen wil je een rubric maken? Beschrijf kort wat zij maken of laten zien en wat je wilt beoordelen.”
+
+2. Vraag daarna of ik ondersteunende bestanden wil toevoegen, zoals de opdrachtbeschrijving, leerdoelen of lesmateriaal. Wacht op mijn antwoord of bestanden. Zonder bestanden doorgaan kan ook.
+
+3. Onderzoek wat er inhoudelijk beoordeeld moet worden. Een korte opdrachtomschrijving is geen toestemming om zelf beoordelingsdoelen in te vullen. Zorg dat je duidelijk hebt:
+- Wat leveren de leerlingen op of laten zij zien?
+- Welke leerdoelen moeten daarmee zichtbaar worden?
+- Welke aspecten wil ik beoordelen en welke juist niet?
+- Waaraan herken ik een geslaagde uitvoering?
+- Beoordeel ik het eindproduct, het proces, de onderbouwing en/of samenwerking?
+Haal antwoorden uit mijn toelichting en bestanden. Vraag gericht door op ontbrekende of onduidelijke informatie, steeds één vraag tegelijk. Vraag niet opnieuw naar informatie die al duidelijk is. Geef zo nodig enkele concrete antwoordmogelijkheden die passen bij mijn opdracht, zonder zelf mijn beoordelingsdoelen te bepalen.
+Vraag bij brede termen zoals “kwaliteit”, “creativiteit” of “samenwerking” wat ik daarmee concreet bedoel en wat leerlingen daarvan moeten laten zien. Ga na een kort antwoord niet direct criteria bedenken.
+
+4. Vat kort samen wat beoordeeld moet worden, wat buiten de beoordeling valt en waaraan een geslaagde uitvoering te herkennen is. Vraag of die interpretatie klopt en of er iets ontbreekt. Wacht op mijn bevestiging voordat je criteria ontwerpt.
+
+5. Bespreek pas daarna het aantal criteria, puntniveaus en de weging. Stel 6 criteria en 3 niveaus als vertrekpunt voor; laat de inhoud en mijn wensen bepalen wat passend is. Alleen 3, 4 of 5 niveaus zijn mogelijk. Gebruik gelijke weging tenzij bepaalde leerdoelen duidelijk belangrijker zijn; licht een voorgestelde hogere weging kort toe. Gebruik standaard lineaire normering van 1 tot 10 en afronding op één decimaal. Vraag niet naar technische cijferinstellingen tenzij ik die zelf ter sprake breng.
+
+6. Toon een compact inhoudelijk voorstel met criteria, beschrijvingen per puntniveau en weging. Vraag wat ik nog wil aanpassen en wacht op mijn akkoord. Maak pas daarna het downloadbare bestand volgens onderstaande bestandsinstructie.
+
+Vraag nooit om leerlingnamen, cijfers of beoordelingen. Begin nu alleen met de eerste vraag uit stap 1; toon nog geen voorstel of bestand.
 
 INHOUD
 - Maak concrete, observeerbare criteria die aansluiten op de opdracht. Verzin geen aanvullende eisen.
@@ -28,7 +53,7 @@ INHOUD
 - Schrijf begrijpelijk voor de doelgroep. Houd beschrijvingen beknopt.
 - Gebruik het door mij gevraagde aantal criteria en 3 tot en met 5 puntniveaus, van laag naar hoog. Als ik niets opgeef: 6 criteria en 3 niveaus (0 punten, 1 punt, 2 punten).
 - Bepaal welke criteria het belangrijkst zijn voor de leerdoelen en kies per criterium gewicht 1, 2 of 3. Gebruik alleen een hogere weging als daar een inhoudelijke reden voor is; gelijke weging is ook toegestaan. Een gewicht van 2 betekent dat het criterium 2× meetelt; gewicht 3 betekent 3×.
-- Als de opdracht of doelgroep ontbreekt, vraag mij daar eerst naar. Neem geen leerlinggegevens of beoordelingen op.
+- Neem geen leerlinggegevens of beoordelingen op. Gebruik het gesprek hierboven om de inhoud eerst af te stemmen.
 
 BESTAND
 Maak een downloadbaar UTF-8-bestand met de extensie .rubric. De inhoud moet geldige JSON zijn: geen opmerkingen, markdown of tekst vóór of na de JSON. Gebruik een herkenbare bestandsnaam die past bij de opdracht.
@@ -54,7 +79,7 @@ VOORBEELD VAN HET BESTANDSFORMAAT
 ${JSON.stringify(exampleRubric, null, 2)}
 
 CONTROLEER VOOR HET AANBIEDEN
-Is de JSON geldig? Heeft elk criterium een unieke id, de juiste hoeveelheid niveaus en een gewicht van 1, 2 of 3? Zijn levelNames de opeenvolgende puntlabels vanaf 0 en is grading correct? Vallen alle teksten binnen de genoemde lengtes? Sluit de inhoud aan op mijn opdracht? Bied daarna het bestand aan.`;
+Is de JSON geldig? Heeft elk criterium een unieke id, de juiste hoeveelheid niveaus en een gewicht van 1, 2 of 3? Zijn levelNames de opeenvolgende puntlabels vanaf 0 en is grading correct? Vallen alle teksten binnen de genoemde lengtes? Sluit de inhoud aan op mijn opdracht? Bied het bestand pas na mijn akkoord op het inhoudelijke voorstel aan.`;
 
 const instructionField = document.querySelector('#aiInstruction');
 const instruction = levelsInstruction;
@@ -63,7 +88,7 @@ document.querySelector('#copyInstruction').addEventListener('click', async () =>
   const status = document.querySelector('#copyStatus');
   try {
     await navigator.clipboard.writeText(instruction);
-    status.textContent = 'Onderdeel B is gekopieerd. Plak dit onder je eigen vraag (A) in hetzelfde bericht aan je eigen AI. Verstuur A en B samen.';
+    status.textContent = 'Basisprompt gekopieerd. Plak en verstuur hem in een nieuw gesprek met je eigen AI. De AI stelt daarna de eerste vraag.';
   } catch {
     instructionField.closest('details').open = true;
     instructionField.focus();
