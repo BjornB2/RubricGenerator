@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://onlinerubric.nl/rubric.schema.json",
-  "title": "OnlineRubric — puntniveaus (versie 5) en single point (versie 6)",
-  "description": "Ontwerpbestand voor OnlineRubric, opgeslagen als UTF-8 JSON met extensie .rubric. Puntniveaus lopen van laag naar hoog. Bij single point beschrijft description de verwachting voor een 5,5. Alle criterium-id’s moeten uniek zijn; controleer dit aanvullend op dit schema.",
+  "title": "OnlineRubric — puntniveaus (versie 5) en single point (versie 7, met ondersteuning voor versie 6)",
+  "description": "Ontwerpbestand voor OnlineRubric, opgeslagen als UTF-8 JSON met extensie .rubric. Puntniveaus lopen van laag naar hoog. Bij single point beschrijft description de verwachting voor een 5,5. Nieuwe versie 7 gebruikt directe criteriumcijfers 1–10 en een gewogen gemiddelde, zonder N-term; oudere versie 6 behoudt de schaal 0–10. Verbeterpunten en sterke punten zijn beoordelingsgegevens en horen niet in het rubricontwerp. Alle criterium-id’s moeten uniek zijn; controleer dit aanvullend op dit schema.",
   "oneOf": [
     {
       "$ref": "#/$defs/levelsRubric"
@@ -306,7 +306,12 @@
       ],
       "properties": {
         "version": {
-          "const": 6
+          "enum": [
+            6,
+            7
+          ],
+          "default": 7,
+          "description": "Nieuwe single point rubrics gebruiken versie 7 met criteriumcijfers 1–10. Versie 6 wordt behouden voor eerdere bestanden met cijfers 0–10."
         },
         "rubricType": {
           "const": "single-point"

@@ -28,7 +28,7 @@ Een leerlingdeellink toont alleen de betreffende beoordeling. Het is een momento
 
 ![De leerlingweergave van een ingevulde rubric](docs/screenshots/learner-view.jpg)
 
-Bij een **single point rubric** beschrijf je per criterium de verwachting voor een 5,5. Je beoordeelt met sliders van 0 tot 10 en kunt per criterium feedback toevoegen. De leerling ziet dezelfde indeling met vaste cijferbalken.
+Bij een **single point rubric** beschrijf je per criterium de verwachting voor een 5,5. Je beoordeelt met sliders van 1 tot 10, met 5,5 in het midden. Links staan optionele verbeterpunten en rechts optionele sterke punten. De leerling ziet dezelfde indeling met vaste cijferbalken.
 
 ![Single-point beoordeling voor een leerling](docs/screenshots/single-point.jpg)
 

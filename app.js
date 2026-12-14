@@ -25,6 +25,7 @@ let theme = loadTheme();
 let state = loadState();
 let assessmentBook = loadAssessmentBook();
 let assessment = activeAssessment();
+upgradeSinglePointScale();
 lockGradingForAssessments(assessmentBook.assessments);
 let conversionNeedsSave = false;
 try { conversionNeedsSave = localStorage.getItem(CONVERSION_SAVE_KEY) === '1'; } catch {}
@@ -203,7 +204,7 @@ function restoreAssessmentExport(payload) {
   restored.forEach(item => { item.teacher = teacherName; });
   if (!restored.length) restored.push(blankAssessment(teacherName));
   assessmentBook = {rubricTitle:state.title,subjectType:payload.subjectType === 'group' ? 'group' : 'student',className:String(payload.className ?? '').slice(0,60),teacherName,activeId:restored[0].id,assessments:restored};
-  assessment = restored[0]; studentRenameMode = false; sharedLinkMode = false;
+  assessment = restored[0]; upgradeSinglePointScale(); studentRenameMode = false; sharedLinkMode = false;
   localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); saveAssessmentBook(); renderEditor(); applyTheme();
 }
 
@@ -215,7 +216,7 @@ function importRubricOnly(payload) {
   // This route deliberately starts a fresh assessment book, even for class files.
   state.gradingLocked = false;
   delete state.gradingCriteria;
-  resetAssessmentBook(); setSubjectType(subjectType); renderEditor(); applyTheme(); scheduleSave();
+  resetAssessmentBook(); upgradeSinglePointScale(); setSubjectType(subjectType); renderEditor(); applyTheme(); scheduleSave();
 }
 
 function restoreStudentList(payload) {
@@ -235,7 +236,7 @@ function restoreStudentList(payload) {
     activeId:restored[0].id,
     assessments:restored
   };
-  assessment = restored[0]; studentRenameMode = false; saveAssessmentBook();
+  assessment = restored[0]; upgradeSinglePointScale(); studentRenameMode = false; saveAssessmentBook();
   return students.length;
 }
 
@@ -402,7 +403,7 @@ function validCriteria() {
     : state.criteria.filter(item => item.title.trim() || (isSinglePoint() ? String(item.description || '').trim() : item.levels.some(x => x.trim())));
 }
 function lockGradingForAssessments(items) {
-  if (!items.some(item=>Object.values(item?.choices || {}).some(validChoice) || (isSinglePoint() && Object.values(item?.feedback || {}).some(text=>typeof text==='string' && text.trim())))) return;
+  if (!items.some(item=>Object.values(item?.choices || {}).some(validChoice) || (isSinglePoint() && Object.values(item?.feedback || {}).some(hasCriterionFeedback)))) return;
   if (!state.gradingLocked || !Array.isArray(state.gradingCriteria)) state.gradingCriteria=validCriteria().map(item=>item.id);
   state.gradingLocked=true;
 }
@@ -448,7 +449,7 @@ function renderGradingSettings() {
   if (sp) {
     $('#levelCount').innerHTML='<option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="single-point">Single point rubric</option>';
     $('#levelCount').value='single-point';$('#levelCount').disabled=gradingIsLocked();
-    $('#levelCountHelp').textContent='Single point rubric: beschrijf per criterium wat een 5,5 is. Bij het invullen geef je een cijfer van 0 tot 10; de weegfactor bepaalt hoeveel het meetelt.';
+    $('#levelCountHelp').textContent=`Single point rubric: beschrijf per criterium wat een 5,5 is. Bij het invullen geef je een cijfer van ${singlePointMinimum()} tot 10; de weegfactor bepaalt hoeveel het meetelt.${state.version===6?' Deze oudere rubric behoudt de oorspronkelijke schaal.':''}`;
     $('#levelNamesFields').hidden=true;$('#legacyFormatNotice').hidden=true;
     $('#conversionSaveNotice').hidden=!conversionNeedsSave;$('#copyWithoutAssessments').hidden=!gradingIsLocked();
     return;
@@ -481,7 +482,7 @@ function ntermGrade(ratio, n) {
   return n > 1 ? Math.min(main,1+18*ratio,5.5+4.5*ratio) : n < 1 ? Math.max(main,1+4.5*ratio,18*ratio-8) : main;
 }
 function gradingNormDescription(rubric) {
-  if (rubric.rubricType === 'single-point') return 'Single point rubric: gewogen gemiddelde van de cijfers per criterium (0–10), zonder N-term.';
+  if (rubric.rubricType === 'single-point') return `Single point rubric: gewogen gemiddelde van de cijfers per criterium (${singlePointMinimum(rubric)}–10), zonder N-term.`;
   const g = rubric.grading;
   return g.mode === 'nterm' ? `N-term ${g.n.toFixed(1).replace('.',',')}: 0 punten geeft een 1; alle punten geeft een 10.` : g.mode === 'linear' ? 'Lineair: 50% van de punten geeft een 5,5.' : `Oorspronkelijke normering: ${String(g.sixAt).replace('.',',')}% van de punten geeft een 6,0.`;
 }
@@ -515,7 +516,7 @@ function copyRubricWithoutAssessments() {
   if (!window.confirm('Maak een kopie zonder leerlingen en beoordelingen? Je huidige werk wordt vervangen. Sla eerst alles op als je het wilt bewaren.')) return;
   const original = JSON.parse(JSON.stringify(state)), terms = assessmentBook.subjectType;
   if (isSinglePoint()) {
-    state={...original,title:`${original.title.slice(0,110)} (kopie)`,gradingLocked:false};delete state.gradingCriteria;resetAssessmentBook();setSubjectType(terms);setConversionNeedsSave(true);renderEditor();closeFill();scheduleSave();return;
+    state={...original,version:7,title:`${original.title.slice(0,110)} (kopie)`,gradingLocked:false};delete state.gradingCriteria;resetAssessmentBook();setSubjectType(terms);setConversionNeedsSave(true);renderEditor();closeFill();scheduleSave();return;
   }
   const count = Math.max(3, original.levelNames.length);
   state = {...original,version:5,title:`${original.title.slice(0,110)} (kopie)`,levelNames:pointNames(count),grading:{mode:'nterm',n:1},rounding:'decimal',gradingLocked:false,criteria:original.criteria.map(item=>({...item,levels:Array.from({length:count},(_,i)=>item.levels[i] || '')}))};
@@ -525,17 +526,34 @@ function copyRubricWithoutAssessments() {
 }
 function levelIndices() { return state.levelNames.map((_,index) => index); }
 function isSinglePoint() { return state?.rubricType === 'single-point'; }
-function validChoice(value) { return isSinglePoint() ? Number.isFinite(value) && value >= 0 && value <= 10 && Math.abs(value*10-Math.round(value*10))<1e-8 : Number.isInteger(value) && value >= 0 && value < state.levelNames.length; }
+function singlePointMinimum(rubric=state) {return rubric.version>=7?1:0;}
+function singlePointRatio(value) {const min=singlePointMinimum();return (value-min)/(10-min);}
+function upgradeSinglePointScale() {
+  if(!isSinglePoint()||state.version>=7)return;
+  const hasOldLowGrade=assessmentBook.assessments.some(a=>Object.values(a.choices||{}).some(v=>typeof v==='number'&&v<1));
+  if(!hasOldLowGrade)state.version=7;
+}
+function validChoice(value) { return isSinglePoint() ? Number.isFinite(value) && value >= singlePointMinimum() && value <= 10 && Math.abs(value*10-Math.round(value*10))<1e-8 : Number.isInteger(value) && value >= 0 && value < state.levelNames.length; }
+function singlePointFeedbackParts(value) {
+  if(typeof value==='string')return {improvements:'',strengths:'',note:value.slice(0,1000)};
+  return Object.fromEntries(['improvements','strengths','note'].map(key=>[key,typeof value?.[key]==='string'?value[key].slice(0,1000):'']));
+}
+function hasCriterionFeedback(value) {return Object.values(singlePointFeedbackParts(value)).some(text=>text.trim());}
+function criterionFeedbackText(value) {const f=singlePointFeedbackParts(value);return [f.note,f.improvements?`Verbeterpunten: ${f.improvements}`:'',f.strengths?`Sterke punten: ${f.strengths}`:''].filter(Boolean).join('\n');}
 function sanitizeCriterionFeedback(feedback) {
   const result={};if (!feedback || typeof feedback !== 'object' || Array.isArray(feedback)) return result;
-  for (const criterion of state.criteria) if (typeof feedback[criterion.id] === 'string') result[criterion.id]=feedback[criterion.id].slice(0,1000);
+  for (const criterion of state.criteria) {
+    const value=feedback[criterion.id];
+    if(typeof value==='string')result[criterion.id]=value.slice(0,1000);
+    else if(value&&typeof value==='object'&&!Array.isArray(value)){const f=singlePointFeedbackParts(value);result[criterion.id]={improvements:f.improvements,strengths:f.strengths,...(f.note?{note:f.note}:{})};}
+  }
   return result;
 }
 function maxPoints(criteria = validCriteria()) { return criteria.reduce((sum, item) => sum + item.weight * (isSinglePoint() ? 10 : state.levelNames.length - 1), 0); }
 function assessmentScore(criteria = validCriteria(), current = assessment) { return criteria.reduce((sum,item) => sum + (validChoice(current.choices?.[item.id]) ? current.choices[item.id] * item.weight : 0), 0); }
 function isAssessmentComplete(current, criteria = validCriteria()) { return Boolean(criteria.length && current && criteria.every(item => validChoice(current.choices?.[item.id]))); }
 function gradeFor(score, max) {
-  if (isSinglePoint()) return max ? Math.round(Math.max(0,Math.min(10,score/(max/10)))*10)/10 : 0;
+  if (isSinglePoint()) return max ? Math.round(Math.max(singlePointMinimum(),Math.min(10,score/(max/10)))*10)/10 : 0;
   if (!max) return 1;
   const ratio = Math.max(0, Math.min(1, score / max));
   const grading = state.grading || {mode:'custom',sixAt:50};
@@ -547,9 +565,9 @@ function gradeFor(score, max) {
 function validateRubric(input) {
   const fail = message => { throw new Error(message); };
   if (!input || typeof input !== 'object' || Array.isArray(input) || !Array.isArray(input.criteria)) fail('Dit bestand bevat geen herkenbare rubric met criteria.');
-  if (Number(input.version) > 6) fail('Dit rubricbestand gebruikt een nieuwere versie. Open het met een bijgewerkte versie van OnlineRubric.');
+  if (Number(input.version) > 7) fail('Dit rubricbestand gebruikt een nieuwere versie. Open het met een bijgewerkte versie van OnlineRubric.');
   if (input.rubricType === 'single-point') return validateSinglePointRubric(input);
-  if (Number(input.version) === 6) fail('Versie 6 is bedoeld voor single-point rubrics.');
+  if (Number(input.version) >= 6) fail('Versie 6 is bedoeld voor single-point rubrics.');
   if (input.gradingLocked !== undefined && typeof input.gradingLocked !== 'boolean') fail('Ongeldige bescherming van de cijferberekening.');
   if (input.grading !== undefined && (!input.grading || !['nterm','linear','custom'].includes(input.grading.mode) || (input.grading.mode === 'nterm' && (!Number.isFinite(input.grading.n) || input.grading.n < 0 || input.grading.n > 2 || Math.abs(input.grading.n*10-Math.round(input.grading.n*10)) > 1e-8)) || (input.grading.mode === 'custom' && (!Number.isFinite(input.grading.sixAt) || input.grading.sixAt <= 0 || input.grading.sixAt >= 100)))) fail('Ongeldige normering. Gebruik een N-term van 0,0 tot 2,0 in stappen van 0,1.');
   if (Number(input.version) === 5 && (!input.grading || input.levelNames?.length < 3)) fail('Een nieuwe rubric heeft 3 tot 5 puntniveaus en een normering nodig.');
@@ -572,7 +590,7 @@ function validateRubric(input) {
 
 function validateSinglePointRubric(input) {
   const fail=message=>{throw new Error(message);};
-  if (input.version !== 6 || input.rounding !== 'decimal' || input.grading?.mode !== 'direct' || Object.keys(input.grading).length !== 1) fail('Een single-point rubric gebruikt versie 6 en directe cijfers zonder N-term.');
+  if (![6,7].includes(input.version) || input.rounding !== 'decimal' || input.grading?.mode !== 'direct' || Object.keys(input.grading).length !== 1) fail('Een single-point rubric gebruikt versie 6 of 7 en directe cijfers zonder N-term.');
   if (typeof input.title !== 'string' || input.title.length>120 || !Array.isArray(input.levelNames) || input.levelNames.length) fail('Ongeldige titel of niveaus voor een single-point rubric.');
   if (!input.criteria.length) fail('Voeg minimaal één criterium toe.');
   if (input.gradingLocked !== undefined && typeof input.gradingLocked !== 'boolean') fail('Ongeldige bescherming van de cijferberekening.');
@@ -590,7 +608,7 @@ function normalizeState(input) {
     validateRubric(input);
     const criteria=input.criteria.map(c=>({id:c.id,title:c.title,description:c.description,weight:c.weight,levels:[]}));
     const gradingCriteria=input.gradingLocked===true?(Array.isArray(input.gradingCriteria)?[...input.gradingCriteria]:criteria.filter(c=>c.title.trim()||c.description.trim()).map(c=>c.id)):null;
-    return {version:6,rubricType:'single-point',rounding:'decimal',grading:{mode:'direct'},title:input.title,levelNames:[],criteria,gradingLocked:input.gradingLocked===true,...(gradingCriteria?{gradingCriteria}:{})};
+    return {version:input.version,rubricType:'single-point',rounding:'decimal',grading:{mode:'direct'},title:input.title,levelNames:[],criteria,gradingLocked:input.gradingLocked===true,...(gradingCriteria?{gradingCriteria}:{})};
   }
   if (Number(input.version) > 5) throw new Error('Nieuwere rubricversie');
   const inputVersion = Number(input.version) || 1;
@@ -868,7 +886,7 @@ $('#levelCount').addEventListener('change',async event => {
     if(state!==previousState)return;
 
     state.criteria=state.criteria.map(c=>single?{id:c.id,title:c.title,description:c.levels[Math.floor(c.levels.length/2)]||'',weight:c.weight,levels:[]}:{id:c.id,title:c.title,levels:Array.from({length:count},(_,i)=>i===Math.floor(count/2)?c.description||'':''),weight:c.weight});
-    state.rubricType=single?'single-point':'levels';state.version=single?6:5;state.levelNames=single?[]:pointNames(count);state.grading=single?{mode:'direct'}:{mode:'nterm',n:1};state.rounding='decimal';
+    state.rubricType=single?'single-point':'levels';state.version=single?7:5;state.levelNames=single?[]:pointNames(count);state.grading=single?{mode:'direct'}:{mode:'nterm',n:1};state.rounding='decimal';
     renderEditor();scheduleSave();return;
   }
   const count=Number(requested);
@@ -903,8 +921,8 @@ function openPreview(currentAssessment = null) {
     <td class="score-options">${levelIndices().map(level => `<span class="${currentAssessment?.choices?.[item.id] === level ? 'selected' : ''}">${level * item.weight}</span>`).join('')}</td>
   </tr>`).join('');
   if (isSinglePoint()) {
-    $('.rubric-table thead tr').innerHTML='<th>Criterium</th><th>Dit laat je zien voor een 5,5</th><th>Feedback</th><th>Cijfer</th>';
-    $('#previewRows').innerHTML=valid.map(item=>`<tr><td>${escapeHtml(item.title)}<br>Weegfactor ${item.weight}×</td><td>${escapeHtml(item.description)}</td><td>${escapeHtml(currentAssessment?.feedback?.[item.id]||'')}</td><td>${validChoice(currentAssessment?.choices?.[item.id])?currentAssessment.choices[item.id].toFixed(1).replace('.',','):''}</td></tr>`).join('');
+    $('.rubric-table thead tr').innerHTML='<th>Criterium</th><th>Verbeterpunten</th><th>Dit laat je zien voor een 5,5</th><th>Sterke punten</th><th>Cijfer</th>';
+    $('#previewRows').innerHTML=valid.map(item=>`<tr><td>${escapeHtml(item.title)}<br>Weegfactor ${item.weight}×</td><td>${escapeHtml([singlePointFeedbackParts(currentAssessment?.feedback?.[item.id]).improvements,singlePointFeedbackParts(currentAssessment?.feedback?.[item.id]).note].filter(Boolean).join('\n'))}</td><td>${escapeHtml(item.description)}</td><td>${escapeHtml(singlePointFeedbackParts(currentAssessment?.feedback?.[item.id]).strengths)}</td><td>${validChoice(currentAssessment?.choices?.[item.id])?currentAssessment.choices[item.id].toFixed(1).replace('.',','):''}</td></tr>`).join('');
   }
   const max = maxPoints(valid), total = currentAssessment ? assessmentScore(valid,currentAssessment) : '';
   $('#footerMax').textContent = max;
@@ -1037,7 +1055,7 @@ function studentListExportData() {
 }
 
 function assessmentHasContent(item) {
-  return Boolean(item?.student?.trim() || item?.comment?.trim() || Object.keys(item?.choices || {}).length || Object.values(item?.feedback||{}).some(text=>typeof text==='string'&&text.trim()));
+  return Boolean(item?.student?.trim() || item?.comment?.trim() || Object.keys(item?.choices || {}).length || Object.values(item?.feedback||{}).some(hasCriterionFeedback));
 }
 
 async function downloadStudentList() {
@@ -1235,12 +1253,13 @@ function singlePointWeightBadge(item) {
   return `<div class="weight-box sp-weight-box sp-weight-fixed"><div class="weight-head"><span>Weegfactor</span><span class="weight-badge">${item.weight}×</span></div></div>`;
 }
 function singlePointAssessmentCard(item,current,readOnly=false) {
-  const value=current.choices?.[item.id],graded=validChoice(value),feedback=String(current.feedback?.[item.id]||'').slice(0,1000);
-  const id=`sp-${readOnly?'shared':'fill'}-${item.id}`,shown=graded?value.toFixed(1).replace('.',','):'Nog niet beoordeeld';
-  return `<article class="sp-assessment-card" data-sp-id="${escapeHtml(item.id)}"><header class="sp-card-heading"><h3>${escapeHtml(item.title||'Naamloos criterium')}</h3>${singlePointWeightBadge(item)}</header><div class="sp-card-content"><div class="sp-assessment-fields"><div><div class="sp-field-label">Dit laat je zien voor een 5,5</div><div class="sp-reference-text">${escapeHtml(item.description||'-')}</div></div><div><label class="sp-field-label" for="${escapeHtml(id)}-feedback">Feedback${readOnly?'':' <small>(optioneel)</small>'}</label>${readOnly?`<div class="sp-feedback-text">${escapeHtml(feedback||'Geen feedback toegevoegd.')}</div>`:`<textarea id="${escapeHtml(id)}-feedback" data-sp-feedback maxlength="1000" placeholder="Wat gaat goed en wat kan beter?">${escapeHtml(feedback)}</textarea>`}</div></div><div class="sp-score-area"><div class="sp-score-heading"><label for="${escapeHtml(id)}-score">Beoordeling</label><output class="sp-score-value" aria-live="polite">${shown}</output></div>${readOnly?`<div class="sp-fixed-range" role="img" aria-label="${graded?`Cijfer ${shown} op een schaal van 0 tot 10`:'Nog niet beoordeeld'}"><span class="sp-anchor-mark" aria-hidden="true"></span><div class="sp-fixed-track">${graded?`<span class="sp-fixed-fill"></span>`:''}</div>${graded?`<span class="sp-fixed-thumb"></span>`:''}</div>`:`<div class="sp-range-wrap"><span class="sp-anchor-mark" aria-hidden="true"></span><input id="${escapeHtml(id)}-score" type="range" data-sp-score min="0" max="10" step="0.1" value="${graded?value:5.5}" aria-label="Cijfer voor ${escapeHtml(item.title||'dit criterium')}" aria-valuetext="${shown}"></div>`}<div class="sp-score-scale" aria-hidden="true"><span>0</span><span>5,5</span><span>10</span></div>${readOnly?'':`<div class="sp-score-actions"><button type="button" class="button button-ghost" data-sp-baseline ${graded?'hidden':''}>5,5 toekennen</button><button type="button" class="button button-ghost" data-sp-clear ${graded?'':'hidden'}>Beoordeling wissen</button></div>`}</div></div></article>`;
+  const value=current.choices?.[item.id],graded=validChoice(value),feedback=singlePointFeedbackParts(current.feedback?.[item.id]);
+  const min=singlePointMinimum(),id=`sp-${readOnly?'shared':'fill'}-${item.id}`,shown=graded?value.toFixed(1).replace('.',','):'Nog niet beoordeeld';
+  const field=(part,title,placeholder)=>`<div class="sp-feedback-field sp-${part}">${readOnly?`<div class="sp-field-label">${title}</div><div class="sp-feedback-text">${escapeHtml(feedback[part])}</div>`:`<label class="sp-field-label" for="${escapeHtml(id)}-${part}">${title} <small>(optioneel)</small></label><textarea id="${escapeHtml(id)}-${part}" data-sp-feedback="${part}" maxlength="1000" placeholder="${placeholder}">${escapeHtml(feedback[part])}</textarea>`}</div>`;
+  return `<article class="sp-assessment-card ${min===0?'sp-legacy-scale':''}" data-sp-id="${escapeHtml(item.id)}"><header class="sp-card-heading"><h3>${escapeHtml(item.title||'Naamloos criterium')}</h3>${singlePointWeightBadge(item)}</header><div class="sp-card-content"><div class="sp-assessment-fields">${field('improvements','Verbeterpunten','Wat kan nog beter?')}<div class="sp-center-criterion"><div class="sp-field-label">Dit laat je zien voor een 5,5</div><div class="sp-reference-text">${escapeHtml(item.description||'-')}</div>${feedback.note?`<div class="sp-legacy-note"><strong>Feedback (eerdere versie)</strong><p>${escapeHtml(feedback.note)}</p></div>`:''}</div>${field('strengths','Sterke punten','Wat gaat al goed?')}</div><div class="sp-score-area"><div class="sp-score-heading">${readOnly?'<span>Beoordeling</span>':`<label for="${escapeHtml(id)}-score">Beoordeling</label>`}<output class="sp-score-value" aria-live="polite">${shown}</output></div>${readOnly?`<div class="sp-fixed-range" role="img" aria-label="${graded?`Cijfer ${shown} op een schaal van ${min} tot 10`:'Nog niet beoordeeld'}"><span class="sp-anchor-mark" aria-hidden="true"></span><div class="sp-fixed-track">${graded?'<span class="sp-fixed-fill"></span>':''}</div>${graded?'<span class="sp-fixed-thumb"></span>':''}</div>`:`<div class="sp-range-wrap"><span class="sp-anchor-mark" aria-hidden="true"></span><input id="${escapeHtml(id)}-score" type="range" data-sp-score min="${min}" max="10" step="0.1" value="${graded?value:5.5}" aria-label="Cijfer voor ${escapeHtml(item.title||'dit criterium')}" aria-valuetext="${shown}"></div>`}<div class="sp-score-scale" aria-hidden="true"><span>${min}</span><span>5,5</span><span>10</span></div>${readOnly?'':`<div class="sp-score-actions"><button type="button" class="button button-ghost" data-sp-baseline ${graded?'hidden':''}>5,5 toekennen</button><button type="button" class="button button-ghost" data-sp-clear ${graded?'':'hidden'}>Beoordeling wissen</button></div>`}</div></div></article>`;
 }
 function applySinglePointSliderPositions(container,current) {
-  container.querySelectorAll('[data-sp-id]').forEach(card=>{const value=current.choices?.[card.dataset.spId];if(!validChoice(value))return;const input=card.querySelector('[data-sp-score]');if(input)input.style.setProperty('--sp-ratio',String(value/10));const fill=card.querySelector('.sp-fixed-fill'),thumb=card.querySelector('.sp-fixed-thumb');if(fill)fill.style.width=`${value*10}%`;if(thumb)thumb.style.left=`${value*10}%`;});
+  container.querySelectorAll('[data-sp-id]').forEach(card=>{const value=current.choices?.[card.dataset.spId];if(!validChoice(value))return;const input=card.querySelector('[data-sp-score]');if(input)input.style.setProperty('--sp-ratio',String(singlePointRatio(value)));const fill=card.querySelector('.sp-fixed-fill'),thumb=card.querySelector('.sp-fixed-thumb');if(fill)fill.style.width=`${singlePointRatio(value)*100}%`;if(thumb)thumb.style.left=`${singlePointRatio(value)*100}%`;});
 }
 function updateSinglePointLiveResult() {
   const valid=validCriteria(),answered=valid.filter(c=>validChoice(assessment.choices?.[c.id])).length;
@@ -1259,7 +1278,7 @@ function refreshSinglePointCard(card) {
   const value=assessment.choices?.[card.dataset.spId],graded=validChoice(value),text=graded?value.toFixed(1).replace('.',','):'Nog niet beoordeeld';
   card.querySelector('.sp-score-value').textContent=text;
   card.querySelector('[data-sp-score]').setAttribute('aria-valuetext',text);
-  card.querySelector('[data-sp-score]').style.setProperty('--sp-ratio',String((graded?value:5.5)/10));
+  card.querySelector('[data-sp-score]').style.setProperty('--sp-ratio',String(singlePointRatio(graded?value:5.5)));
   card.querySelector('[data-sp-baseline]').hidden=graded;card.querySelector('[data-sp-clear]').hidden=!graded;
 }
 function singlePointAnalysisMarkup(valid,named) {
@@ -1656,7 +1675,7 @@ async function downloadGradeListCsv(options = {}) {
     {heading:subjectTerms().Singular,value:item => item.student},
     ...(includePoints && !isSinglePoint() ? [{heading:'Punten',value:item => `${item.total}/${item.max}`}] : []),
     {heading:'Cijfer',value:item => item.grade === null ? '' : item.grade.toFixed(1).replace('.',',')},
-    ...(includeComments ? [{heading:'Opmerking',value:item => item.comment},...(isSinglePoint()?validCriteria().map(c=>({heading:`Feedback: ${c.title}`,value:item=>String(item.assessment.feedback?.[c.id]||'')})):[])] : []),
+    ...(includeComments ? [{heading:'Opmerking',value:item => item.comment},...(isSinglePoint()?validCriteria().flatMap(c=>[{heading:`Verbeterpunten: ${c.title}`,value:item=>singlePointFeedbackParts(item.assessment.feedback?.[c.id]).improvements},{heading:`Sterke punten: ${c.title}`,value:item=>singlePointFeedbackParts(item.assessment.feedback?.[c.id]).strengths},...(data.rows.some(item=>singlePointFeedbackParts(item.assessment.feedback?.[c.id]).note)?[{heading:`Feedback (eerdere versie): ${c.title}`,value:item=>singlePointFeedbackParts(item.assessment.feedback?.[c.id]).note}]:[])]):[])] : []),
     ...(includeShareLinks ? [{heading:'Deellink',value:item => createShareUrl(item.assessment)}] : [])
   ];
   const lines = [columns.map(column => column.heading)];
@@ -2009,7 +2028,7 @@ $('#rubricTypeChangeDialog').addEventListener('cancel',()=>finishRubricTypeChang
 $('#fillCriteria').addEventListener('input',event=>{
   const row=event.target.closest('[data-sp-id]');if(!row||!isSinglePoint()||sharedLinkMode)return;
   if(event.target.matches('[data-sp-score]')){if(setSinglePointChoice(row.dataset.spId,Number(event.target.value)))refreshSinglePointCard(row);}
-  if(event.target.matches('[data-sp-feedback]')){assessment.feedback||={};assessment.feedback[row.dataset.spId]=event.target.value.slice(0,1000);saveAssessmentBook();}
+  if(event.target.matches('[data-sp-feedback]')){assessment.feedback||={};const part=event.target.dataset.spFeedback;if(!['improvements','strengths'].includes(part))return;const feedback=singlePointFeedbackParts(assessment.feedback[row.dataset.spId]);feedback[part]=event.target.value.slice(0,1000);assessment.feedback[row.dataset.spId]=feedback;saveAssessmentBook();}
 });
 $('#fillCriteria').addEventListener('click',event=>{
   const row=event.target.closest('[data-sp-id]');if(!row||!isSinglePoint()||sharedLinkMode)return;

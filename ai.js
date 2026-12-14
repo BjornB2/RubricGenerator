@@ -21,7 +21,7 @@ const exampleRubric = {
 };
 
 const singlePointExample = {
-  "version": 6,
+  "version": 7,
   "rubricType": "single-point",
   "rounding": "decimal",
   "grading": {
@@ -61,7 +61,7 @@ Vraag bij brede termen zoals “kwaliteit”, “creativiteit” of “samenwerk
 
 4. Vat kort samen wat beoordeeld moet worden, wat buiten de beoordeling valt en waaraan een geslaagde uitvoering te herkennen is. Vraag of die interpretatie klopt en of er iets ontbreekt. Wacht op mijn bevestiging voordat je criteria ontwerpt.
 
-5. Bespreek pas daarna het aantal criteria, puntniveaus en de weging. Stel 6 criteria en 3 niveaus als vertrekpunt voor; laat de inhoud en mijn wensen bepalen wat passend is. Voor een rubric met puntniveaus zijn 3, 4 of 5 niveaus mogelijk. Maak alleen een single point rubric als ik daar zelf om vraag. Daarbij beschrijf je per criterium één verwachting voor een 5,5; je maakt geen puntniveaus. Gebruik gelijke weging tenzij bepaalde leerdoelen duidelijk belangrijker zijn; licht een voorgestelde hogere weging kort toe. Gebruik bij puntniveaus standaard N-term 1,0 en afronding op één decimaal. Een single point rubric gebruikt directe cijfers per criterium en hun gewogen gemiddelde, zonder N-term of andere normering. Vraag niet naar technische cijferinstellingen tenzij ik die zelf ter sprake breng.
+5. Bespreek pas daarna de rubricvorm, het aantal criteria en de weging. Als ik de vorm nog niet heb gekozen, leg kort uit: bij puntniveaus kies je per criterium een beschreven niveau; bij single point staat er één verwachting voor een 5,5 en geeft de docent per criterium een cijfer van 1 tot en met 10. Vraag dan expliciet: “Wil je een rubric met 3, 4 of 5 puntniveaus, of een single point rubric?” Wacht op mijn antwoord. Stel deze keuzevraag niet opnieuw als mijn voorkeur al duidelijk is. Stel 6 criteria en een klassieke rubric met 3 puntniveaus als vertrekpunt voor als ik om een standaardadvies vraag; laat de inhoud en mijn wensen bepalen wat passend is. Bespreek daarna pas het aantal criteria en de weging, nog steeds één vraag tegelijk. Bij single point beschrijf je per criterium één verwachting voor een 5,5; je maakt geen puntniveaus. Gebruik gelijke weging tenzij bepaalde leerdoelen duidelijk belangrijker zijn; licht een voorgestelde hogere weging kort toe. Gebruik bij puntniveaus standaard N-term 1,0 en afronding op één decimaal. Een single point rubric gebruikt directe cijfers per criterium en hun gewogen gemiddelde, zonder N-term of andere normering. Vraag niet naar technische cijferinstellingen tenzij ik die zelf ter sprake breng.
 
 6. Toon een compact inhoudelijk voorstel met criteria, beschrijvingen per puntniveau en weging, of bij een gevraagde single point rubric één beschrijving van de verwachting per criterium. Vraag wat ik nog wil aanpassen en wacht op mijn akkoord. Maak pas daarna het downloadbare bestand volgens onderstaande bestandsinstructie.
 
@@ -72,7 +72,7 @@ INHOUD
 - Voor puntniveaus: beschrijf per criterium op ieder niveau hetzelfde aspect, met een helder verschil in kwaliteit. Vermijd uitsluitend vage kwalificaties zoals 'goed' of 'uitstekend'.
 - Schrijf begrijpelijk voor de doelgroep. Houd beschrijvingen beknopt.
 - Voor puntniveaus: gebruik het door mij gevraagde aantal criteria en 3 tot en met 5 puntniveaus, van laag naar hoog. Als ik niets opgeef: 6 criteria en 3 niveaus (0 punten, 1 punt, 2 punten).
-- Alleen als ik een single point rubric vraag: formuleer per criterium één concrete verwachting voor een prestatie van 5,5. De docent geeft later per criterium zelf een cijfer van 0 tot en met 10. Gewicht 1, 2 of 3 bepaalt hoe zwaar het criterium meetelt in het gemiddelde. Laat ruimte voor de eigen feedback van de docent; vul geen feedback of cijfers in.
+- Als ik een single point rubric kies: formuleer per criterium één concrete verwachting voor een prestatie van 5,5. De docent geeft later per criterium zelf een cijfer van 1 tot en met 10. Gewicht 1, 2 of 3 bepaalt hoe zwaar het criterium meetelt in het gemiddelde. De verwachting voor een 5,5 ligt precies in het midden van de schaal 1–10. De docent kan later verbeterpunten en sterke punten toevoegen; deze feedback hoort alleen bij de beoordeling. Vul geen feedback of cijfers in de rubric in.
 - Bepaal welke criteria het belangrijkst zijn voor de leerdoelen en kies per criterium gewicht 1, 2 of 3. Gebruik alleen een hogere weging als daar een inhoudelijke reden voor is; gelijke weging is ook toegestaan. Een gewicht van 2 betekent dat het criterium 2× meetelt; gewicht 3 betekent 3×.
 - Neem geen leerlinggegevens of beoordelingen op. Gebruik het gesprek hierboven om de inhoud eerst af te stemmen.
 
@@ -99,8 +99,8 @@ Gebruik voor alle criteria hetzelfde aantal niveaus. Voeg geen leerlingen, beoor
 VOORBEELD VAN HET BESTANDSFORMAAT VOOR PUNTNIVEAUS
 ${JSON.stringify(exampleRubric, null, 2)}
 
-FORMAAT ALLEEN VOOR EEN GEVRAAGDE SINGLE POINT RUBRIC (versie 6)
-- version: 6
+FORMAAT ALLEEN VOOR EEN GEVRAAGDE SINGLE POINT RUBRIC (versie 7)
+- version: 7
 - rubricType: "single-point"
 - rounding: "decimal"
 - grading: {"mode":"direct"}; geen N-term, linear, custom of andere cijferinstellingen
@@ -118,7 +118,7 @@ VOORBEELD SINGLE POINT BESTAND
 ${JSON.stringify(singlePointExample, null, 2)}
 
 CONTROLEER VOOR HET AANBIEDEN
-Is de JSON geldig? Heeft elk criterium een unieke id en een gewicht van 1, 2 of 3? Bij puntniveaus: heeft elk criterium de juiste hoeveelheid niveaus, zijn levelNames de opeenvolgende puntlabels vanaf 0 en is grading correct? Bij single point: is version 6, grading direct, levelNames leeg en heeft elk criterium één description van de verwachting voor een 5,5? Vallen alle teksten binnen de genoemde lengtes? Sluit de inhoud aan op mijn opdracht? Bied het bestand pas na mijn akkoord op het inhoudelijke voorstel aan.`;
+Is de JSON geldig? Heeft elk criterium een unieke id en een gewicht van 1, 2 of 3? Bij puntniveaus: heeft elk criterium de juiste hoeveelheid niveaus, zijn levelNames de opeenvolgende puntlabels vanaf 0 en is grading correct? Bij single point: is version 7, grading direct, levelNames leeg en heeft elk criterium één description van de verwachting voor een 5,5? Vallen alle teksten binnen de genoemde lengtes? Sluit de inhoud aan op mijn opdracht? Bied het bestand pas na mijn akkoord op het inhoudelijke voorstel aan.`;
 
 const instructionField = document.querySelector('#aiInstruction');
 const instruction = levelsInstruction;

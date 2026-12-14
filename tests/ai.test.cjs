@@ -165,17 +165,23 @@ test('AI single point example, instructions and schema agree without changing th
   const prompt=ai().field.value;
   const match=prompt.match(/VOORBEELD SINGLE POINT BESTAND\n([\s\S]*?)\n\nCONTROLEER VOOR HET AANBIEDEN/);
   assert.ok(match);assert.deepEqual(JSON.parse(match[1]),singlePointExample);
-  assert.match(prompt,/Maak alleen een single point rubric als ik daar zelf om vraag/);
+  assert.match(prompt,/Wil je een rubric met 3, 4 of 5 puntniveaus, of een single point rubric/);
+  assert.match(prompt,/Stel deze keuzevraag niet opnieuw als mijn voorkeur al duidelijk is/);
+  assert.match(prompt,/Wacht op mijn antwoord/);
   assert.match(prompt,/6 criteria en 3 niveaus/);
+  assert.match(prompt,/een klassieke rubric met 3 puntniveaus als vertrekpunt/);
   assert.match(prompt,/verwachting voor een 5,5/);
-  assert.match(prompt,/cijfer van 0 tot en met 10/);
+  assert.match(prompt,/cijfer van 1 tot en met 10/);
+  assert.doesNotMatch(prompt,/cijfer van 0 tot en met 10/);
   assert.match(prompt,/gewogen gemiddelde, zonder N-term/);
   assert.match(prompt,/description:.*maximaal 1000 tekens/);
   assert.match(html,/href="examples\/ai-single-point-voorbeeld\.rubric" download=/);
   assert.deepEqual(schema.oneOf,[{$ref:'#/$defs/levelsRubric'},{$ref:'#/$defs/singlePointRubric'}]);
   for(const key of singlePointSchema.required)assert.ok(key in singlePointExample,key);
   const fields=singlePointSchema.properties;
-  assert.equal(singlePointExample.version,fields.version.const);
+  assert.equal(singlePointExample.version,7);
+  assert.deepEqual(fields.version.enum,[6,7]);
+  assert.equal(fields.version.default,7);
   assert.equal(singlePointExample.rubricType,fields.rubricType.const);
   assert.equal(singlePointExample.rounding,fields.rounding.const);
   assert.equal(singlePointExample.grading.mode,fields.grading.properties.mode.const);
@@ -192,6 +198,7 @@ test('AI single point example, instructions and schema agree without changing th
     assert.equal(criterion.properties.description.maxLength,1000);
     assert.ok(criterion.properties.weight.enum.includes(c.weight));
     assert.equal(c.levels,undefined);assert.equal(c.feedback,undefined);assert.equal(c.grade,undefined);
+    assert.equal(c.improvements,undefined);assert.equal(c.strengths,undefined);
   }
   assert.equal(criterion.properties.levels.maxItems,0);
   assert.equal(singlePointExample.assessments,undefined);

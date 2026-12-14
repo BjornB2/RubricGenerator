@@ -26,3 +26,16 @@ html[data-rubric-type="single-point"] .live-result{grid-template-columns:1fr;tex
 .sp-range-wrap input[type=range]::-moz-range-track{height:6px;border:0;border-radius:4px;background:linear-gradient(to right,var(--orange) calc(10px + (100% - 20px)*var(--sp-ratio)),var(--line) 0)}
 .sp-range-wrap input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--orange);box-shadow:none}
 .sp-anchor-mark{transform:translateX(-.5px)}
+/* The reference sits above the midpoint; optional feedback flanks it. */
+.sp-assessment-card{--sp-anchor:.5}.sp-assessment-card.sp-legacy-scale{--sp-anchor:.55}
+.sp-assessment-fields{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr)}
+.sp-center-criterion{position:relative}.sp-center-criterion .sp-field-label{text-align:center}.sp-center-criterion .sp-reference-text{text-align:center;display:flex;align-items:center;justify-content:center;min-height:130px}
+.sp-center-criterion::after{content:'';position:absolute;left:50%;top:100%;height:65px;border-left:1px solid var(--line);transform:translateX(-.5px);pointer-events:none}
+.sp-legacy-scale .sp-center-criterion::after{display:none}
+.sp-score-heading{height:24px;line-height:24px}.sp-score-value{font-size:1rem;white-space:nowrap}
+.sp-anchor-mark,.sp-score-scale>span:nth-child(2){left:calc(10px + (100% - 20px)*var(--sp-anchor))}.sp-fixed-range .sp-anchor-mark{left:calc(100%*var(--sp-anchor))}
+.sp-range-wrap input[type=range]{--sp-ratio:.5}.sp-legacy-scale .sp-range-wrap input[type=range]{--sp-ratio:.55}
+.sp-legacy-note{margin-top:12px;font-size:.75rem;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.sp-legacy-note p{margin:5px 0 0}
+@media(max-width:650px){.sp-card-content{grid-template-columns:repeat(2,minmax(0,1fr))}.sp-assessment-fields{display:contents}.sp-center-criterion{grid-column:1/-1;grid-row:1}.sp-score-area{grid-column:1/-1;grid-row:2}.sp-improvements{grid-column:1;grid-row:3}.sp-strengths{grid-column:2;grid-row:3}.sp-assessment-fields textarea{font-size:16px}}
+@media(max-width:450px){.sp-improvements,.sp-strengths{grid-column:1/-1}.sp-strengths{grid-row:4}}
+.sp-center-criterion .sp-reference-text{align-items:flex-start}
