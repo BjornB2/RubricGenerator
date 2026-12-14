@@ -332,7 +332,7 @@ function importMagisterStudents(nameMode) {
   closeMagisterImportDialog();
   if (returnView === 'fill') renderFill();
   if (returnView === 'overview') renderClassOverview();
-  showToast(`${addedCount} ${nameMode === 'groups' ? 'groepen' : 'leerlingen'} uit Magister geopend.`);
+  showToast(nameMode === 'groups' ? `${addedCount} groepen geopend.` : `${addedCount} leerlingen uit Magister geopend.`);
 }
 
 function closeAssessmentImportDialog() {

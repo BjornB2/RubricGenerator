@@ -93,7 +93,7 @@
         } else prepareMagisterImport(contents, 'fill');
       } else showListConfirmation(JSON.parse(contents));
     } catch (error) {
-      showToast(error instanceof SyntaxError ? 'Dit bestand kan niet worden gelezen. Kies een opgeslagen leerlinglijst of Magister-CSV.' : error.message, 7000);
+      showToast(error instanceof SyntaxError ? 'Dit bestand kan niet worden gelezen. Kies een opgeslagen lijst, een groepsbestand of een Magister-leerlinglijst.' : error.message, 7000);
     } finally { importInput.value = ''; }
   });
 
@@ -116,7 +116,7 @@
     $('#cancelStudentNameButton').hidden = firstNameEntryId === assessment.id && studentRenameMode;
     const terms = subjectTerms();
     importButton.textContent = `${terms.Plural} importeren`;
-    importNote.textContent = `Importeer een Magister-CSV of een eerder opgeslagen ${terms.singular === 'groep' ? 'groepenlijst' : 'leerlinglijst'}. Je rubric blijft behouden.`;
+    importNote.textContent = terms.singular === 'groep' ? 'Importeer een groepsbestand of een eerder opgeslagen groepenlijst. Je rubric blijft behouden.' : 'Importeer een Magister-CSV of een eerder opgeslagen leerlinglijst. Je rubric blijft behouden.';
     const index = assessmentBook.assessments.findIndex(item => item.id === assessment.id);
     previous.disabled = index <= 0; next.disabled = index >= assessmentBook.assessments.length - 1;
     previous.setAttribute('aria-label', `Vorige ${terms.singular}`);

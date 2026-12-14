@@ -9,7 +9,7 @@ OnlineRubric is een gratis Nederlandstalige webtool voor docenten. Je hebt voor 
 ## Van rubric naar resultaat
 
 1. **Ontwerpen:** maak een rubric met drie, vier of vijf puntniveaus en bepaal de weging per criterium. De N-term staat standaard op 1,0 en is aanpasbaar.
-2. **Invullen:** voeg leerlingen of groepen toe, eventueel via een Magister-CSV, en beoordeel hun werk.
+2. **Invullen:** voeg leerlingen of groepen toe en beoordeel hun werk. Leerlingen kun je importeren uit Magister; groepen uit een groepsbestand of opgeslagen groepenlijst.
 3. **Resultaten:** bekijk het overzicht en deel beoordelingen via PDF of een persoonlijke deellink. Download cijfers als CSV.
 
 Je werk wordt automatisch in je browser bewaard. Sla het ook op als `.rubric`-bestand voor een reservekopie of om op een andere computer verder te werken.
