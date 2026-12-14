@@ -130,7 +130,7 @@
           <select id="gradeRounding"><option value="decimal">Eén decimaal (bijv. 7,3)</option><option value="half">Halve cijfers (bijv. 7,5)</option></select>
         </label>
         <div class="grading-settings field-wide">
-          <div id="ntermField" class="nterm-field"><div class="nterm-label"><label for="gradingNterm">N-term</label><button id="ntermHelpButton" type="button" class="nterm-help" aria-label="Uitleg over de N-term" aria-haspopup="dialog" aria-controls="ntermHelpDialog">?</button></div><input id="gradingNterm" type="number" min="0" max="2" step="0.1" value="1.0" aria-describedby="ntermExplanation gradingExampleHelp"></div>
+          <div id="ntermField" class="nterm-field"><div class="nterm-label"><label for="gradingNterm">N-term (normering)</label><button id="ntermHelpButton" type="button" class="nterm-help" aria-label="Uitleg over de N-term" aria-haspopup="dialog" aria-controls="ntermHelpDialog">?</button></div><input id="gradingNterm" type="number" min="0" max="2" step="0.1" value="1.0" aria-describedby="ntermExplanation gradingExampleHelp"></div>
           <p id="ntermExplanation" class="grading-explanation">Standaard 1,0 · Gebruikelijk 0,0–2,0<br>Moeilijkere opdracht? Een hogere N-term geeft een hoger cijfer bij hetzelfde aantal punten.</p>
           <p id="gradingExampleHelp" class="grading-explanation" aria-live="polite"></p>
           <p id="gradingSummary" class="grading-explanation"></p>
@@ -562,7 +562,7 @@
     <div class="import-dialog-actions confirmation-dialog-actions"><button id="cancelConvertRubric" class="button button-ghost" type="button" autofocus>Oude versie blijven gebruiken</button><button id="confirmConvertRubric" class="button button-accent" type="button">Omzetten</button></div>
   </div></dialog>
   <dialog class="import-dialog" id="ntermHelpDialog" aria-labelledby="ntermHelpTitle" tabindex="-1"><div class="import-dialog-content">
-    <p class="eyebrow">Normering</p><h2 id="ntermHelpTitle">Hoe werkt de N-term?</h2>
+    <p class="eyebrow">Normering</p><h2 id="ntermHelpTitle">Hoe werkt de N-term (normering)?</h2>
     <p>De N-term is de standaardmethode voor de normering van centrale examens in het voortgezet onderwijs. Hier gebruik je dezelfde rekenmethode voor je rubric; je kiest zelf de N-term.</p>
     <h3>Standaard: N-term 1,0</h3><p>Bij 1,0 loopt het cijfer lineair van 1 tot 10. De helft van de punten geeft een 5,5.</p>
     <p class="nterm-formula">Cijfer = 9 × (behaalde punten ÷ maximale punten) + N</p>
@@ -591,7 +591,7 @@
   <script src="vendor/jspdf.plugin.autotable.min.js"></script>
   <script src="vendor/jszip.min.js"></script>
   <script src="single-point-pdf.js?v=6"></script>
-  <script src="app.js?v=sp7-66"></script>
+  <script src="app.js?v=sp7-67"></script>
   <script src="navigation.js?v=4"></script>
   <script src="enhancements.js?v=sp1-5"></script>
 </body>

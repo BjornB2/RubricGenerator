@@ -871,6 +871,12 @@ $('#ntermHelpButton').addEventListener('click',()=>{
   requestAnimationFrame(()=>{dialog.scrollTop=0;});
 });
 $('#closeNtermHelp').addEventListener('click',()=>$('#ntermHelpDialog').close());
+$('#ntermHelpDialog').addEventListener('click',event=>{
+  const dialog=$('#ntermHelpDialog');
+  if(event.target!==dialog)return;
+  const rect=dialog.getBoundingClientRect();
+  if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();
+});
 $('#gradingTrial').addEventListener('input',renderGradingTrial);
 $('#openConvertRubric').addEventListener('click',()=>showLegacyFormatDialog(true));
 $('#cancelConvertRubric').addEventListener('click',()=>$('#convertRubricDialog').close());
