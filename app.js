@@ -68,13 +68,13 @@ function persistFileSaveStatus() {
 function renderFileSaveStatus() {
   const dirty=fileSaveStatus.revision!==fileSaveStatus.savedRevision;
   const text=dirty?(fileSaveStatus.origin==='new'?'Nog niet als bestand opgeslagen':'Wijzigingen nog niet als bestand opgeslagen'):
-    fileSaveStatus.origin==='opened'?'Opgeslagen bestand geopend':fileSaveStatus.origin==='saved'?'Actuele versie als bestand opgeslagen':'';
+    fileSaveStatus.origin==='opened'?'Opgeslagen bestand geopend':fileSaveStatus.origin==='saved'?'Actuele versie als bestand opgeslagen':fileSaveStatus.origin==='download'?'Download gestart':'';
   for(const id of ['fileSaveStatus','fillFileSaveStatus','resultsFileSaveStatus']){
-    const el=$('#'+id);el.textContent=text;el.hidden=!text||sharedLinkMode;el.classList.toggle('file-status-dirty',dirty);
+    const el=$('#'+id);el.textContent=text;el.hidden=!text||sharedLinkMode;el.classList.toggle('file-status-dirty',dirty);el.classList.toggle('file-status-download',!dirty&&fileSaveStatus.origin==='download');
   }
 }
 function initializeFileSaveStatus() {
-  try {const saved=JSON.parse(localStorage.getItem(FILE_SAVE_STATUS_KEY));if(saved&&Number.isSafeInteger(saved.revision)&&Number.isSafeInteger(saved.savedRevision)&&['new','opened','saved'].includes(saved.origin))fileSaveStatus=saved;
+  try {const saved=JSON.parse(localStorage.getItem(FILE_SAVE_STATUS_KEY));if(saved&&Number.isSafeInteger(saved.revision)&&Number.isSafeInteger(saved.savedRevision)&&['new','opened','saved','download'].includes(saved.origin))fileSaveStatus=saved;
     else if(state.title||state.criteria.some(c=>c.title||c.description||c.levels.some(Boolean))||assessmentBook.assessments.some(assessmentHasContent))fileSaveStatus.revision=1;
   }catch{}
   fileObservedContent=fileProjectContent();renderFileSaveStatus();
@@ -88,8 +88,8 @@ function trackFileEdits() {
 function setFileBaseline(origin) {
   fileProjectGeneration++;fileObservedContent=fileProjectContent();fileSaveStatus={revision:0,savedRevision:0,origin};persistFileSaveStatus();
 }
-function markFileSaved(revision) {
-  trackFileEdits();fileSaveStatus.savedRevision=revision;fileSaveStatus.origin='saved';persistFileSaveStatus();
+function markFileSaved(revision,origin='saved') {
+  trackFileEdits();fileSaveStatus.savedRevision=revision;fileSaveStatus.origin=origin;persistFileSaveStatus();
 }
 function captureFileRevision(target,complete=true) {
   trackFileEdits();if(complete){target.projectRevision=fileSaveStatus.revision;target.projectGeneration=fileProjectGeneration;}
@@ -1083,7 +1083,7 @@ async function saveBlob(blob, target) {
   const link = Object.assign(document.createElement('a'), {href:url,download:target.suggestedName});
   link.click();
   setTimeout(() => URL.revokeObjectURL(url),1000);
-  if(Number.isSafeInteger(target.projectRevision)&&target.projectGeneration===fileProjectGeneration)markFileSaved(target.projectRevision);
+  if(Number.isSafeInteger(target.projectRevision)&&target.projectGeneration===fileProjectGeneration)markFileSaved(target.projectRevision,'download');
   return 'download';
 }
 

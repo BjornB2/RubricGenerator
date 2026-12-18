@@ -194,3 +194,5 @@ html[data-theme="dark"] .settings-grid select,html[data-theme="dark"] .student-s
 .file-save-status{display:flex;align-items:center;gap:8px;margin-left:auto;color:#2f805c;font-size:.73rem;font-weight:550;line-height:1.4;white-space:nowrap}.file-save-status::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}.file-save-status.file-status-dirty{color:#a76b20}.file-save-status[hidden]{display:none}html[data-theme="dark"] .file-save-status{color:#83caa5}html[data-theme="dark"] .file-save-status.file-status-dirty{color:#edbd79}
 @media(max-width:1100px) and (min-width:901px){.file-save-status{white-space:normal;max-width:230px;font-size:.68rem}}
 @media(max-width:900px){.app-header,.fill-toolbar{flex-wrap:wrap;height:auto;min-height:60px}.file-save-status{order:10;flex-basis:100%;margin:0;padding:0 0 10px;font-size:.7rem;white-space:normal}.app-header .file-save-status{padding-top:2px}.fill-toolbar .file-save-status{padding-bottom:4px}}
+
+.file-save-status.file-status-download,html[data-theme="dark"] .file-save-status.file-status-download{color:var(--muted)}
