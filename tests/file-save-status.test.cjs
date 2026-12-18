@@ -24,3 +24,20 @@ test('download delay does not affect a newly opened project and reload completes
  const b=app(Object.fromEntries(a.saved));b.run('initializeFileSaveStatus()');assert.equal(b.node('#fileSaveStatus').textContent,'Actuele versie als bestand opgeslagen');
  a.run('setFileBaseline("opened")');timers[0]();assert.equal(a.node('#fileSaveStatus').textContent,'Opgeslagen bestand geopend');
 });
+function classFixture(rubric=example){return {type:'rubricbouwer-beoordelingen',version:1,rubric,subjectType:'student',className:'2A',teacherName:'TEST',assessments:[{id:'z',student:'Zoe Voorbeeld',choices:{},comment:''},{id:'a',student:'Anna Voorbeeld',choices:{},comment:''}]};}
+test('opening full class file stays clean when filling, selecting students and showing results',()=>{
+ const a=setup();a.run(`restoreAssessmentExport(${JSON.stringify(classFixture())})`);assert.equal(a.node('#fileSaveStatus').textContent,'Opgeslagen bestand geopend');
+ a.run('renderFill();selectStudentAssessment(assessmentBook.assessments[1].id);gradeListData();saveAssessmentBook()');
+ assert.equal(a.node('#fileSaveStatus').textContent,'Opgeslagen bestand geopend');
+});
+test('classic assessment score, comment, teacher and class edits dirty all header statuses and survive reload',()=>{
+ const actions=["assessment.choices[state.criteria[0].id]=2;renderFill()","$('#assessmentComment').listeners.input({target:{value:'Feedback bijgewerkt'}})","$('#teacherName').listeners.input({target:{value:'NEW'}})","$('#className').listeners.input({target:{value:'2B'}})"];
+ for(const action of actions){const a=setup();a.run(`restoreAssessmentExport(${JSON.stringify(classFixture())});renderFill();setFileBaseline('opened');${action}`);for(const id of ['fileSaveStatus','fillFileSaveStatus','resultsFileSaveStatus'])assert.equal(a.node('#'+id).textContent,'Wijzigingen nog niet als bestand opgeslagen');const b=app(Object.fromEntries(a.saved));assert.equal(b.node('#fileSaveStatus').textContent,'Wijzigingen nog niet als bestand opgeslagen');}
+});
+test('single point grade and both feedback fields count as edits after opening',()=>{
+ const rubric=JSON.parse(fs.readFileSync('examples/ai-single-point-voorbeeld.rubric','utf8'));
+ for(const action of ["setSinglePointChoice(state.criteria[0].id,7.2)","assessment.feedback={[state.criteria[0].id]:{improvements:'Onderbouw de keuze',strengths:''}};saveAssessmentBook()","assessment.feedback={[state.criteria[0].id]:{improvements:'',strengths:'Duidelijke uitleg'}};saveAssessmentBook()"]){const a=setup();a.run(`restoreAssessmentExport(${JSON.stringify(classFixture(rubric))});${action}`);assert.equal(a.node('#fileSaveStatus').textContent,'Wijzigingen nog niet als bestand opgeslagen');}
+});
+test('new rubric stays quiet after render and reload, first assessment edit becomes unsaved',()=>{
+ const a=setup();a.run(`restoreAssessmentExport(${JSON.stringify(classFixture())});confirmNewRubric();renderFill();saveAssessmentBook();localStorage.setItem(STORAGE_KEY,JSON.stringify(state))`);assert.equal(a.node('#fileSaveStatus').hidden,true);const b=app(Object.fromEntries(a.saved));assert.equal(b.node('#fileSaveStatus').hidden,true);b.run("assessment.student='Voorbeeld';saveAssessmentBook()");assert.equal(b.node('#fileSaveStatus').textContent,'Nog niet als bestand opgeslagen');
+});

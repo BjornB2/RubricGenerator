@@ -58,7 +58,7 @@ let fileObservedContent = null;
 let fileProjectGeneration = 0;
 function fileProjectContent() {
   return JSON.stringify({rubric:state,subjectType:assessmentBook.subjectType,className:assessmentBook.className,teacherName:assessmentBook.teacherName,
-    assessments:assessmentBook.assessments.filter(assessmentHasContent).map(({id,rubricTitle,...item})=>item)});
+    assessments:assessmentBook.assessments.filter(assessmentHasContent).map(({id,rubricTitle,...item})=>JSON.stringify(item)).sort()});
 }
 function persistFileSaveStatus() {
   if(sharedLinkMode)return;
