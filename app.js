@@ -52,6 +52,50 @@ let toastTimer;
 const $ = (selector) => document.querySelector(selector);
 const list = $('#criteriaList');
 
+const FILE_SAVE_STATUS_KEY = 'rubricbouwer.fileSaveStatus.v1';
+let fileSaveStatus = {revision:0,savedRevision:0,origin:'new'};
+let fileObservedContent = null;
+let fileProjectGeneration = 0;
+function fileProjectContent() {
+  return JSON.stringify({rubric:state,subjectType:assessmentBook.subjectType,className:assessmentBook.className,teacherName:assessmentBook.teacherName,
+    assessments:assessmentBook.assessments.filter(assessmentHasContent).map(({id,rubricTitle,...item})=>item)});
+}
+function persistFileSaveStatus() {
+  if(sharedLinkMode)return;
+  try {localStorage.setItem(FILE_SAVE_STATUS_KEY,JSON.stringify(fileSaveStatus));}catch{}
+  renderFileSaveStatus();
+}
+function renderFileSaveStatus() {
+  const dirty=fileSaveStatus.revision!==fileSaveStatus.savedRevision;
+  const text=dirty?(fileSaveStatus.origin==='new'?'Nog niet als bestand opgeslagen':'Wijzigingen nog niet als bestand opgeslagen'):
+    fileSaveStatus.origin==='opened'?'Opgeslagen bestand geopend':fileSaveStatus.origin==='saved'?'Actuele versie als bestand opgeslagen':'';
+  for(const id of ['fileSaveStatus','fillFileSaveStatus','resultsFileSaveStatus']){
+    const el=$('#'+id);el.textContent=text;el.hidden=!text||sharedLinkMode;el.classList.toggle('file-status-dirty',dirty);
+  }
+}
+function initializeFileSaveStatus() {
+  try {const saved=JSON.parse(localStorage.getItem(FILE_SAVE_STATUS_KEY));if(saved&&Number.isSafeInteger(saved.revision)&&Number.isSafeInteger(saved.savedRevision)&&['new','opened','saved'].includes(saved.origin))fileSaveStatus=saved;
+    else if(state.title||state.criteria.some(c=>c.title||c.description||c.levels.some(Boolean))||assessmentBook.assessments.some(assessmentHasContent))fileSaveStatus.revision=1;
+  }catch{}
+  fileObservedContent=fileProjectContent();renderFileSaveStatus();
+}
+function trackFileEdits() {
+  if(sharedLinkMode)return;
+  const content=fileProjectContent();
+  if(fileObservedContent===null){fileObservedContent=content;return;}
+  if(content!==fileObservedContent){fileObservedContent=content;fileSaveStatus.revision++;persistFileSaveStatus();}
+}
+function setFileBaseline(origin) {
+  fileProjectGeneration++;fileObservedContent=fileProjectContent();fileSaveStatus={revision:0,savedRevision:0,origin};persistFileSaveStatus();
+}
+function markFileSaved(revision) {
+  trackFileEdits();fileSaveStatus.savedRevision=revision;fileSaveStatus.origin='saved';persistFileSaveStatus();
+}
+function captureFileRevision(target,complete=true) {
+  trackFileEdits();if(complete){target.projectRevision=fileSaveStatus.revision;target.projectGeneration=fileProjectGeneration;}
+}
+
+
 function subjectTerms() {
   const group = assessmentBook?.subjectType === 'group';
   return group
@@ -175,6 +219,7 @@ function saveAssessmentBook() {
   assessmentBook.assessments.forEach(item => { item.teacher = assessmentBook.teacherName; });
   localStorage.setItem(ASSESSMENT_BOOK_KEY, JSON.stringify(assessmentBook));
   renderGradingSettings();
+  trackFileEdits();
 }
 
 function resetAssessmentBook() {
@@ -205,7 +250,7 @@ function restoreAssessmentExport(payload) {
   if (!restored.length) restored.push(blankAssessment(teacherName));
   assessmentBook = {rubricTitle:state.title,subjectType:payload.subjectType === 'group' ? 'group' : 'student',className:String(payload.className ?? '').slice(0,60),teacherName,activeId:restored[0].id,assessments:restored};
   assessment = restored[0]; upgradeSinglePointScale(); studentRenameMode = false; sharedLinkMode = false;
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); saveAssessmentBook(); renderEditor(); applyTheme();
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); saveAssessmentBook(); renderEditor(); applyTheme(); setFileBaseline('opened');
 }
 
 function importRubricOnly(payload) {
@@ -216,7 +261,7 @@ function importRubricOnly(payload) {
   // This route deliberately starts a fresh assessment book, even for class files.
   state.gradingLocked = false;
   delete state.gradingCriteria;
-  resetAssessmentBook(); upgradeSinglePointScale(); setSubjectType(subjectType); renderEditor(); applyTheme(); scheduleSave();
+  resetAssessmentBook(); upgradeSinglePointScale(); setSubjectType(subjectType); renderEditor(); applyTheme(); scheduleSave(); setFileBaseline('opened');
 }
 
 function restoreStudentList(payload) {
@@ -681,6 +726,7 @@ function updateSummary() {
 }
 
 function scheduleSave() {
+  trackFileEdits();
   $('#saveStatus').classList.add('saving');
   $('#saveStatus').lastChild.textContent = ' Opslaan…';
   clearTimeout(saveTimer);
@@ -1030,12 +1076,14 @@ async function saveBlob(blob, target) {
     const writable = await target.handle.createWritable();
     await writable.write(blob);
     await writable.close();
+    if(Number.isSafeInteger(target.projectRevision)&&target.projectGeneration===fileProjectGeneration)markFileSaved(target.projectRevision);
     return 'saved';
   }
   const url = URL.createObjectURL(blob);
   const link = Object.assign(document.createElement('a'), {href:url,download:target.suggestedName});
   link.click();
   setTimeout(() => URL.revokeObjectURL(url),1000);
+  if(Number.isSafeInteger(target.projectRevision)&&target.projectGeneration===fileProjectGeneration)markFileSaved(target.projectRevision);
   return 'download';
 }
 
@@ -1048,6 +1096,7 @@ async function exportSettings() {
   const fileName = `${slug(state.title) || 'rubric'}.rubric`;
   const target = await chooseSaveTarget(fileName,SAVE_FILE_TYPES.rubric);
   if (!target) return;
+  captureFileRevision(target,!assessmentBook.assessments.some(assessmentHasContent));
   const data = JSON.stringify({...state, subjectType:assessmentBook.subjectType === 'group' ? 'group' : 'student', exportedAt: new Date().toISOString()}, null, 2);
   const blob = new Blob([data], {type:'application/octet-stream'});
   try { showSaveToast(await saveBlob(blob,target),'Rubric opgeslagen.'); }
@@ -1175,6 +1224,7 @@ async function downloadPackage() {
   const folderName = safeName(state.title) || 'Rubric';
   const target = await chooseSaveTarget(`${folderName}.zip`,SAVE_FILE_TYPES.zip);
   if (!target) return;
+  captureFileRevision(target,!assessmentBook.assessments.some(assessmentHasContent));
   const button = $('#downloadPackage'), original = button.textContent;
   button.disabled = true; button.textContent = 'Pakket maken…';
   try {
@@ -1462,6 +1512,7 @@ async function downloadAssessmentPdfs(includeIncomplete) {
   const suffix = includeIncomplete ? `alle ${terms.singular}-PDF’s` : `voltooide ${terms.singular}-PDF’s`;
   const target = await chooseSaveTarget(`${folderName} - ${suffix}.zip`,SAVE_FILE_TYPES.zip);
   if (!target) return;
+  captureFileRevision(target);
   const button = $('#downloadAllButton');
   button.disabled = true; button.setAttribute('aria-busy','true');
   try {
@@ -1714,6 +1765,7 @@ async function downloadAssessmentsJson() {
   const fileName = `${folderName} - beoordelingen.rubric`;
   const target = await chooseSaveTarget(fileName,SAVE_FILE_TYPES.rubric);
   if (!target) return;
+  captureFileRevision(target);
   const blob = new Blob([JSON.stringify(assessmentExportData(),null,2)],{type:'application/octet-stream'});
   try { showSaveToast(await saveBlob(blob,target),'Klasbestand opgeslagen.'); }
   catch (error) { console.error(error); showToast('Opslaan is niet gelukt.'); }
@@ -1775,7 +1827,7 @@ async function loadSharedLink() {
       assessment = {...payload.a,comment:String(payload.a.comment || '').slice(0,160),choices:payload.a.choices || {},feedback:sanitizeCriterionFeedback(payload.a.feedback)};
       lockGradingForAssessments([assessment]);
       assessmentBook = {subjectType:payload.s === 'group'?'group':'student',assessments:[assessment],activeId:assessment.id,teacherName:assessment.teacher||'',className:''};
-      renderEditor(); openSharedAssessment(assessment);
+      renderEditor(); renderFileSaveStatus(); openSharedAssessment(assessment);
     }
     else {
       sharedLinkMode=false;setConversionNeedsSave(false);resetAssessmentBook();setSubjectType(payload.s);renderEditor();
@@ -1807,7 +1859,7 @@ function startNewRubric() {
 
 function confirmNewRubric() {
   $('#newRubricDialog').close();
-  state = defaultState(); setConversionNeedsSave(false); sharedLinkMode = false; resetAssessmentBook(); renderEditor(); applyTheme(); scheduleSave();
+  state = defaultState(); setConversionNeedsSave(false); sharedLinkMode = false; resetAssessmentBook(); renderEditor(); applyTheme(); scheduleSave(); setFileBaseline('new');
 }
 
 function setMobileView(view) {
@@ -2050,6 +2102,7 @@ $('#fillCriteria').addEventListener('click', event => {
 });
 
 window.addEventListener('hashchange',loadSharedLink);
+initializeFileSaveStatus();
 applyTheme();
 setMobileView('editor');
 renderEditor();

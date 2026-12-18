@@ -22,7 +22,7 @@
   <meta name="twitter:description" content="Ontwerp duidelijke rubrics, beoordeel leerlingen online en download printklare PDF’s, volledig in je eigen browser.">
   <meta name="twitter:image" content="https://onlinerubric.nl/og.png">
   <title>OnlineRubric</title>
-  <link rel="stylesheet" href="styles.css?v=nt4-59">
+  <link rel="stylesheet" href="styles.css?v=nt4-60">
   <link rel="stylesheet" href="navigation.css?v=3">
   <link rel="stylesheet" href="enhancements.css?v=3">
   <link rel="stylesheet" href="single-point.css?v=5">
@@ -39,6 +39,7 @@
       <button type="button" id="editorResultsTab">3. Resultatenoverzicht</button>
     </nav>
     <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="Menu openen" aria-controls="mobileMenu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <span id="fileSaveStatus" class="file-save-status" role="status" hidden></span>
     <nav class="header-actions" aria-label="Bestandsacties">
       <button class="button button-dark" id="newRubric">Nieuwe rubric</button>
       <button class="button button-accent" id="previewButton">PDF-preview</button>
@@ -304,6 +305,7 @@
         <button type="button" id="fillResultsTab">3. Resultatenoverzicht</button>
       </nav>
       <div class="fill-toolbar-title"><strong>OnlineRubric</strong><small>ontwerpen, beoordelen en delen</small></div>
+      <span id="fillFileSaveStatus" class="file-save-status" role="status" hidden></span>
       <div class="fill-toolbar-actions">
         <button class="button button-dark button-with-icon" id="shareFilledButton"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg><span id="shareFilledLabel">Deellink voor leerling</span></button>
         <button class="button button-accent" id="filledPdfButton">Beoordeling als PDF</button>
@@ -369,6 +371,7 @@
         <button type="button" class="active" id="overviewResultsTab" aria-current="page">3. Resultatenoverzicht</button>
       </nav>
       <div class="fill-toolbar-title"><strong>OnlineRubric</strong><small>ontwerpen, beoordelen en delen</small></div>
+      <span id="resultsFileSaveStatus" class="file-save-status" role="status" hidden></span>
       <div class="fill-toolbar-actions">
         <button class="button button-dark" id="classOverviewCsvButton">CSV downloaden</button>
         <button class="button button-accent" id="classOverviewPdfButton">Resultaten als PDF</button>
@@ -611,7 +614,7 @@
   <script src="vendor/jspdf.plugin.autotable.min.js"></script>
   <script src="vendor/jszip.min.js"></script>
   <script src="single-point-pdf.js?v=6"></script>
-  <script src="app.js?v=sp7-69"></script>
+  <script src="app.js?v=sp7-70"></script>
   <script src="ai.js?v=8"></script>
   <script src="support-navigation.js?v=1"></script>
   <script src="navigation.js?v=5"></script>
