@@ -7,7 +7,7 @@ out = root / 'output' / 'pages'
 if out.exists():
     shutil.rmtree(out)
 out.mkdir(parents=True)
-for name in ('index.html', 'app.js', 'styles.css', 'navigation.js', 'navigation.css',
+for name in ('index.html', 'app.js', 'styles.css', 'navigation.js', 'navigation-init.js', 'navigation.css',
              'enhancements.js', 'enhancements.css', 'ai.html', 'ai.js', 'ai.css',
              'ai-theme.js', 'ai-route.js', 'support-navigation.js', 'support-pages.css', 'single-point.css', 'single-point-pdf.js', 'rubric.schema.json', 'CNAME', 'LICENSE'):
     shutil.copy2(root / name, out / name)

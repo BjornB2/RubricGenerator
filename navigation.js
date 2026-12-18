@@ -89,6 +89,7 @@
   document.body.prepend(sidebar);
   document.body.classList.add('has-desktop-navigation');
   function setExpanded() {
+    document.documentElement.dataset.navigationExpanded = String(expanded);
     document.body.classList.toggle('desktop-navigation-expanded', expanded);
     toggle.setAttribute('aria-expanded', String(expanded));
     const label = expanded ? 'Menu inklappen' : 'Menu uitklappen';

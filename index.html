@@ -23,12 +23,13 @@
   <meta name="twitter:image" content="https://onlinerubric.nl/og.png">
   <title>OnlineRubric</title>
   <link rel="stylesheet" href="styles.css?v=nt4-60">
-  <link rel="stylesheet" href="navigation.css?v=3">
+  <link rel="stylesheet" href="navigation.css?v=4">
   <link rel="stylesheet" href="enhancements.css?v=3">
   <link rel="stylesheet" href="single-point.css?v=5">
   <link rel="stylesheet" href="support-pages.css?v=2">
+  <script src="navigation-init.js"></script>
 </head>
-<body>
+<body class="has-desktop-navigation desktop-navigation-expanded">
   <header class="app-header no-print">
     <a class="brand" href="#editor" aria-label="OnlineRubric start">
       <span><strong>OnlineRubric</strong><small>ontwerpen, beoordelen en delen</small></span>
@@ -610,6 +611,7 @@
     <div class="import-dialog-actions"><button id="confirmShareSnapshot" type="button" class="button button-dark">Begrepen</button></div>
   </div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="navigation.js?v=6"></script>
   <script src="vendor/jspdf.umd.min.js"></script>
   <script src="vendor/jspdf.plugin.autotable.min.js"></script>
   <script src="vendor/jszip.min.js"></script>
@@ -617,7 +619,6 @@
   <script src="app.js?v=sp7-70"></script>
   <script src="ai.js?v=8"></script>
   <script src="support-navigation.js?v=1"></script>
-  <script src="navigation.js?v=5"></script>
   <script src="enhancements.js?v=sp1-5"></script>
 </body>
 </html>
