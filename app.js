@@ -77,6 +77,7 @@ function initializeFileSaveStatus() {
   try {const saved=JSON.parse(localStorage.getItem(FILE_SAVE_STATUS_KEY));if(saved&&Number.isSafeInteger(saved.revision)&&Number.isSafeInteger(saved.savedRevision)&&['new','opened','saved','download'].includes(saved.origin))fileSaveStatus=saved;
     else if(state.title||state.criteria.some(c=>c.title||c.description||c.levels.some(Boolean))||assessmentBook.assessments.some(assessmentHasContent))fileSaveStatus.revision=1;
   }catch{}
+  if(fileSaveStatus.origin==='download')fileSaveStatus.origin='saved';
   fileObservedContent=fileProjectContent();renderFileSaveStatus();
 }
 function trackFileEdits() {
@@ -90,6 +91,13 @@ function setFileBaseline(origin) {
 }
 function markFileSaved(revision,origin='saved') {
   trackFileEdits();fileSaveStatus.savedRevision=revision;fileSaveStatus.origin=origin;persistFileSaveStatus();
+  if(origin==='download'){
+    const generation=fileProjectGeneration;
+    setTimeout(()=>{
+      if(generation!==fileProjectGeneration||fileSaveStatus.origin!=='download'||fileSaveStatus.savedRevision!==revision)return;
+      trackFileEdits();fileSaveStatus.origin='saved';persistFileSaveStatus();
+    },2500);
+  }
 }
 function captureFileRevision(target,complete=true) {
   trackFileEdits();if(complete){target.projectRevision=fileSaveStatus.revision;target.projectGeneration=fileProjectGeneration;}
